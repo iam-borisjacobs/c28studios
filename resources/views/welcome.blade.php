@@ -91,7 +91,7 @@
 @endpush
 
 @section('content')
-    <!-- SECTION 01: ARCHITECTURAL HERO & EZGIF SYSTEM VISUALIZATION -->
+    <!-- SECTION 01: ARCHITECTURAL HERO & DUAL-THEME 3D CUBE VIDEO VIEWPORT -->
     <section class="bg-[#181818] border-b border-white/15">
         <div class="w-full px-3 sm:px-6 lg:px-10 xl:px-12">
         <div class="w-full border-x border-white/15 relative">
@@ -134,43 +134,105 @@
                     </div>
                 </div>
 
-                <!-- Right Cell: EZGIF 235-Frame 3D Dotted Dual-Cube Animation -->
-                <div class="lg:col-span-6 bg-hero-cube-grid relative flex items-center justify-center overflow-hidden min-h-[340px] sm:min-h-[440px] lg:min-h-[540px] xl:min-h-[600px]">
-                    <!-- Top Telemetry Bar matching reference -->
-                    <div class="absolute top-4 inset-x-4 z-10 flex items-center justify-between pointer-events-none">
-                        <span class="px-2.5 py-1 bg-[#181818]/90 border border-neon-500/35 text-[10px] font-mono uppercase tracking-[0.16em] text-neon-accent">
-                            ALL SYSTEMS OPERATIONAL
+                <!-- Right Cell: Dual-Theme HTML5 Video 3D Dotted Dual-Cube Telemetry Viewport -->
+                @php
+                    $initialHeroLight = ($settings['theme.mode'] ?? 'system') === 'light';
+                @endphp
+                <div
+                    id="heroCubeStage"
+                    data-active-theme="{{ $initialHeroLight ? 'light' : 'dark' }}"
+                    class="hero-cube-stage lg:col-span-6 bg-hero-cube-grid relative flex items-center justify-center overflow-hidden min-h-[340px] sm:min-h-[440px] lg:min-h-[540px] xl:min-h-[600px]"
+                >
+                    <!-- Top Telemetry HUD Bar -->
+                    <div class="absolute top-4 inset-x-4 z-20 flex items-center justify-between pointer-events-none">
+                        <span class="hero-hud-chip inline-flex items-center gap-2 px-2.5 py-1 bg-[#181818]/90 border border-neon-500/35 text-[10px] font-mono font-medium uppercase tracking-[0.16em] text-neon-accent backdrop-blur-sm tabular-nums">
+                            <span class="hero-hud-pulse w-1.5 h-1.5 bg-neon-accent inline-block shrink-0" aria-hidden="true"></span>
+                            <span>ALL SYSTEMS OPERATIONAL</span>
                         </span>
-                        <div class="hidden sm:flex items-center gap-1 px-2 py-1 bg-[#181818]/90 border border-neon-500/30" aria-hidden="true">
+                        <div
+                            id="heroTelemetryMeter"
+                            class="hero-hud-chip hidden sm:flex items-center gap-1 px-2 py-1 bg-[#181818]/90 border border-neon-500/30 backdrop-blur-sm"
+                            aria-hidden="true"
+                        >
                             @for($bar = 0; $bar < 14; $bar++)
-                                <span class="w-1 h-3 {{ $bar < 10 ? 'bg-neon-accent/85' : 'bg-white/20' }}"></span>
+                                <span
+                                    data-meter-bar="{{ $bar }}"
+                                    class="hero-meter-bar {{ $bar < 10 ? 'is-active' : '' }}"
+                                ></span>
                             @endfor
                         </div>
                     </div>
 
-                    <img
-                        id="heroEzgifFallback"
-                        src="{{ ($settings['theme.mode'] ?? 'dark') === 'light' ? asset('media/hero-frames-light/ezgif-frame-001.jpg') : asset('media/hero-frames/ezgif-frame-001.jpg') }}"
-                        data-src-dark="{{ asset('media/hero-frames/ezgif-frame-001.jpg') }}"
-                        data-src-light="{{ asset('media/hero-frames-light/ezgif-frame-001.jpg') }}"
-                        alt="C28 Systems Operational 3D Telemetry Animation"
-                        width="1086"
-                        height="1078"
-                        loading="eager"
-                        decoding="async"
-                        class="w-full h-full max-h-[580px] object-contain object-center block hero-ezgif-media"
-                    >
-                    <canvas
-                        id="heroEzgifCanvas"
-                        width="1066"
-                        height="1058"
-                        data-base-url="{{ asset('media/hero-frames') }}"
-                        data-base-url-dark="{{ asset('media/hero-frames') }}"
-                        data-base-url-light="{{ asset('media/hero-frames-light') }}"
-                        data-frame-count="235"
-                        aria-label="C28 Systems Operational 3D Telemetry Animation"
-                        class="hidden w-full h-full max-h-[580px] object-contain object-center hero-ezgif-media"
-                    ></canvas>
+                    <!-- Dual-Theme Synchronized HTML5 Video Stack -->
+                    <div id="heroCubeVideoWrap" class="hero-cube-video-stack relative w-full h-full max-w-[580px] max-h-[580px] aspect-square flex items-center justify-center select-none">
+                        <!-- Dark Theme Loop (Seamless 360-frame / 12s 4x4 Bayer Dual-Cube) -->
+                        <video
+                            id="heroCubeVideoDark"
+                            class="hero-cube-video hero-cube-video--dark {{ $initialHeroLight ? '' : 'is-active' }}"
+                            width="812"
+                            height="812"
+                            @unless($initialHeroLight) autoplay @endunless
+                            loop
+                            muted
+                            playsinline
+                            disablepictureinpicture
+                            disableremoteplayback
+                            preload="{{ $initialHeroLight ? 'none' : 'auto' }}"
+                            poster="{{ asset('media/hero-cubes-dark-poster.webp') }}?v=3"
+                            data-poster-fallback="{{ asset('media/hero-cubes-dark-poster.jpg') }}?v=3"
+                            aria-label="C28 Systems Operational dual rotating 3D dot-matrix cubes visualization"
+                            @if($initialHeroLight) aria-hidden="true" @endif
+                        >
+                            @if($initialHeroLight)
+                                <source data-src="{{ asset('media/hero-cubes-dark.mp4') }}?v=3" type="video/mp4">
+                                <source data-src="{{ asset('media/hero-cubes-dark.webm') }}?v=3" type="video/webm">
+                            @else
+                                <source src="{{ asset('media/hero-cubes-dark.mp4') }}?v=3" type="video/mp4">
+                                <source src="{{ asset('media/hero-cubes-dark.webm') }}?v=3" type="video/webm">
+                            @endif
+                        </video>
+
+                        <!-- White / Light Theme Loop (Seamless 360-frame / 12s, #FFFFFF chroma-clean ground) -->
+                        <video
+                            id="heroCubeVideoLight"
+                            class="hero-cube-video hero-cube-video--light {{ $initialHeroLight ? 'is-active' : '' }}"
+                            width="812"
+                            height="812"
+                            @if($initialHeroLight) autoplay @endif
+                            loop
+                            muted
+                            playsinline
+                            disablepictureinpicture
+                            disableremoteplayback
+                            preload="{{ $initialHeroLight ? 'auto' : 'none' }}"
+                            poster="{{ asset('media/hero-cubes-light-poster.webp') }}?v=3"
+                            data-poster-fallback="{{ asset('media/hero-cubes-light-poster.jpg') }}?v=3"
+                            aria-label="C28 Systems Operational dual rotating 3D dot-matrix cubes visualization"
+                            @unless($initialHeroLight) aria-hidden="true" @endunless
+                        >
+                            @if($initialHeroLight)
+                                <source src="{{ asset('media/hero-cubes-light.mp4') }}?v=3" type="video/mp4">
+                                <source src="{{ asset('media/hero-cubes-light.webm') }}?v=3" type="video/webm">
+                            @else
+                                <source data-src="{{ asset('media/hero-cubes-light.mp4') }}?v=3" type="video/mp4">
+                                <source data-src="{{ asset('media/hero-cubes-light.webm') }}?v=3" type="video/webm">
+                            @endif
+                        </video>
+                    </div>
+
+                    <!-- Minimal Accessible Playback Toggle -->
+                    <div class="absolute bottom-3 right-4 z-20 flex items-center">
+                        <button
+                            type="button"
+                            id="heroCubePlaybackToggle"
+                            aria-pressed="false"
+                            aria-label="Pause background 3D cube animation"
+                            class="hero-playback-chip inline-flex items-center gap-1.5 px-2 py-1 text-[9px] font-mono uppercase tracking-[0.14em] tabular-nums transition-opacity duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neon-accent"
+                        >
+                            <span id="heroCubePlaybackLabel">30 FPS • LIVE</span>
+                            <span id="heroCubePlaybackIcon" aria-hidden="true">II</span>
+                        </button>
+                    </div>
                 </div>
             </div>
 

@@ -30,7 +30,7 @@
         ? $rawGithubUrl
         : 'https://github.com/iam-borisjacobs/c28studios';
     $defaultMetaDescription = $brandStatement . ' Partner with C28 for DevOps & Cloud Engineering, DevSecOps Integration, SaaS Software Development, and high-conversion Website Development.';
-    $defaultOgImage = $logoTopUrl !== '' ? $logoTopUrl : asset('media/hero-frames/ezgif-frame-001.jpg');
+    $defaultOgImage = $logoTopUrl !== '' ? $logoTopUrl : asset('media/hero-cubes-dark-poster.jpg');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-default-theme="{{ $defaultTheme }}" class="scroll-smooth {{ $defaultTheme === 'light' ? 'theme-light' : 'dark' }}">
@@ -112,12 +112,13 @@
                     <span class="text-white font-semibold text-sm sm:text-base tracking-tight truncate">{{ $brandName }}</span>
                 </a>
 
-                <nav class="hidden lg:flex items-center gap-7 text-[11px] font-mono uppercase tracking-[0.14em] text-slate-400" aria-label="Primary Navigation">
+                <nav class="hidden lg:flex items-center gap-5 xl:gap-7 text-[11px] font-mono uppercase tracking-[0.14em] text-slate-400" aria-label="Primary Navigation">
                     <a href="{{ route('home') }}#services" class="hover:text-white transition-colors"><span class="text-slate-600 mr-1.5">/</span>Services</a>
                     <a href="{{ route('home') }}#blueprint" class="hover:text-white transition-colors"><span class="text-slate-600 mr-1.5">/</span>Blueprint</a>
                     <a href="{{ route('home') }}#projects" class="hover:text-white transition-colors"><span class="text-slate-600 mr-1.5">/</span>Projects</a>
                     <a href="{{ route('home') }}#engagement" class="hover:text-white transition-colors"><span class="text-slate-600 mr-1.5">/</span>Pricing</a>
                     <a href="{{ route('home') }}#insights" class="hover:text-white transition-colors"><span class="text-slate-600 mr-1.5">/</span>Lab Notes</a>
+                    <a href="{{ route('mentorship') }}" class="{{ request()->routeIs('mentorship') ? 'text-neon-400 font-semibold' : 'hover:text-white' }} transition-colors"><span class="text-slate-600 mr-1.5">/</span>Mentorship</a>
                 </nav>
 
                 <div class="flex items-center gap-2 shrink-0">
@@ -159,6 +160,7 @@
             <a href="{{ route('home') }}#projects" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-2 hover:text-neon-accent">/ Projects</a>
             <a href="{{ route('home') }}#engagement" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-2 hover:text-neon-accent">/ Pricing</a>
             <a href="{{ route('home') }}#insights" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-2 hover:text-neon-accent">/ Lab Notes</a>
+            <a href="{{ route('mentorship') }}" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-2 {{ request()->routeIs('mentorship') ? 'text-neon-400 font-semibold' : 'hover:text-neon-accent' }}">/ Mentorship</a>
             <a href="{{ route('home') }}#faq" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-2 hover:text-neon-accent">/ FAQ</a>
             <div class="pt-2 border-t border-white/10 sm:hidden">
                 <button
@@ -217,6 +219,7 @@
                         <li><a href="{{ route('home') }}#blueprint" class="hover:text-neon-400 transition">10-Step Blueprint</a></li>
                         <li><a href="{{ route('home') }}#projects" class="hover:text-neon-400 transition">Case Studies &amp; Lab</a></li>
                         <li><a href="{{ route('home') }}#insights" class="hover:text-neon-400 transition">Engineering Walkthroughs</a></li>
+                        <li><a href="{{ route('mentorship') }}" class="hover:text-neon-400 transition">Web Dev Mentorship</a></li>
                         <li><a href="{{ $githubUrl }}" target="_blank" rel="noopener" class="hover:text-neon-400 transition">GitHub Repository</a></li>
                     </ul>
                 </div>
@@ -329,6 +332,7 @@
                         <option value="DevSecOps Integration" data-subtitle="Trivy Scanning, Secrets &amp; Security Gates">02 • DevSecOps Integration</option>
                         <option value="Software Development" data-subtitle="SaaS, Web Apps, APIs &amp; Dashboards">03 • Software Development</option>
                         <option value="Website Development" data-subtitle="Landing Pages, Business Sites &amp; Technical SEO">04 • Website Development</option>
+                        <option value="Mentorship Programme" data-subtitle="Starter, Professional &amp; Premium Training Paths">05 • Practical Web Dev Mentorship</option>
                     </select>
                 </div>
                 <div>

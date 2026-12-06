@@ -2,12 +2,14 @@
 
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\InquiryController;
+use App\Http\Controllers\Public\MentorshipController;
 use App\Http\Controllers\Public\PostController;
 use App\Http\Controllers\Public\ProjectController;
 use App\Http\Controllers\Public\SeoController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/mentorship', [MentorshipController::class, 'index'])->name('mentorship');
 
 Route::get('/projects/{project:slug}', [ProjectController::class, 'show'])
     ->where('project', '[a-z0-9\-]+')

@@ -225,29 +225,176 @@ html.theme-light .text-white\/25 {
     color: rgba(15, 23, 42, 0.45) !important;
 }
 
-/* Hero EZGIF Blend Mode & Light-Mode Right Panel Adaptation */
-.hero-ezgif-media {
-    mix-blend-mode: lighten;
+/* Dual-Theme Hero 3D Cube HTML5 Video Stage & Telemetry HUD */
+.hero-cube-stage {
+    isolation: isolate;
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
 }
 
-html.theme-light .hero-ezgif-media {
-    mix-blend-mode: normal;
-    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+html.theme-light .hero-cube-stage {
+    box-shadow: inset 0 1px 0 0 rgba(15, 23, 42, 0.04);
+}
+
+/*
+ * IMPORTANT: mix-blend-mode MUST live on .hero-cube-video-stack (not on inner <video>),
+ * because transform / will-change on the wrapper would otherwise isolate child blending
+ * and paint an opaque rectangle over the #181818 / #FFFFFF 56px architectural grid.
+ */
+.hero-cube-video-stack {
+    mix-blend-mode: lighten;
+    will-change: transform;
+    transition: transform 650ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html.theme-light .hero-cube-video-stack {
+    mix-blend-mode: darken;
+}
+
+.hero-cube-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    pointer-events: none;
+    transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity;
+}
+
+.hero-cube-video--dark {
+    opacity: 1;
+    visibility: visible;
+    z-index: 2;
+    transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+    /* Crush any ±2-level H.264/VP9 dark macroblock lift to true #000000 for seamless lighten keying */
+    filter: contrast(1.06) brightness(0.95);
+}
+
+.hero-cube-video--light {
+    opacity: 0;
+    visibility: hidden;
+    z-index: 1;
+    transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 220ms;
+    /* Lift any ±2-level H.264/VP9 near-white pixels to true #FFFFFF for seamless darken keying */
+    filter: contrast(1.04) brightness(1.03);
+}
+
+html.theme-light .hero-cube-video--dark {
+    opacity: 0;
+    visibility: hidden;
+    z-index: 1;
+    transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 220ms;
+}
+
+html.theme-light .hero-cube-video--light {
+    opacity: 1;
+    visibility: visible;
+    z-index: 2;
+    transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+}
+
+.hero-cube-video-stack.is-entering {
+    opacity: 0;
+    transform: scale(0.985);
+}
+
+.hero-cube-video-stack.is-entered {
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 650ms cubic-bezier(0.16, 1, 0.3, 1), transform 650ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-hud-pulse {
+    animation: c28HudPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes c28HudPulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.35;
+    }
+}
+
+.hero-meter-bar {
+    width: 4px;
+    height: 12px;
+    display: inline-block;
+    background-color: rgba(255, 255, 255, 0.2);
+    transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease;
+}
+
+.hero-meter-bar.is-active {
+    background-color: rgba(0, 230, 118, 0.85);
+}
+
+html.theme-light .hero-meter-bar {
+    background-color: rgba(15, 23, 42, 0.14);
+}
+
+html.theme-light .hero-meter-bar.is-active {
+    background-color: rgba(16, 185, 129, 0.9);
+}
+
+.hero-playback-chip {
+    background-color: rgba(24, 24, 24, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: rgba(203, 213, 225, 0.82);
+    backdrop-filter: blur(8px);
+    opacity: 0.45;
+}
+
+.hero-playback-chip:hover,
+.hero-playback-chip:focus-visible {
+    opacity: 1;
+    border-color: rgba(0, 230, 118, 0.6);
+    color: #00E676;
+}
+
+html.theme-light .hero-playback-chip {
+    background-color: rgba(255, 255, 255, 0.88);
+    border-color: rgba(15, 23, 42, 0.18);
+    color: rgba(15, 23, 42, 0.72);
+}
+
+html.theme-light .hero-playback-chip:hover,
+html.theme-light .hero-playback-chip:focus-visible {
+    opacity: 1;
+    border-color: rgba(5, 150, 105, 0.55);
+    color: #059669;
 }
 
 html.theme-light .bg-hero-cube-grid {
-    background-color: #D1DACF !important;
+    background-color: #ffffff !important;
     background-size: 56px 56px;
     background-image:
-        linear-gradient(to right, rgba(15, 23, 42, 0.055) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(15, 23, 42, 0.055) 1px, transparent 1px);
+        linear-gradient(to right, rgba(15, 23, 42, 0.065) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.065) 1px, transparent 1px);
 }
 
-html.theme-light .bg-hero-cube-grid .bg-\[\#181818\]\/90 {
+html.theme-light .bg-hero-cube-grid .hero-hud-chip {
     background-color: rgba(255, 255, 255, 0.92) !important;
     border-color: rgba(15, 23, 42, 0.18) !important;
     color: #0f172a !important;
+}
+
+html.theme-light .bg-hero-cube-grid .hero-hud-pulse {
+    background-color: #10B981 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-cube-video,
+    .hero-cube-video-stack,
+    .hero-meter-bar {
+        transition: none !important;
+    }
+
+    .hero-hud-pulse {
+        animation: none !important;
+        opacity: 1 !important;
+    }
 }
 
 /* Custom Styled Form Select & Interactive Dropdown Menu */

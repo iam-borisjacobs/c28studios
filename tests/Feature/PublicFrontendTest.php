@@ -88,17 +88,25 @@ class PublicFrontendTest extends TestCase
         $response->assertSee('Live CMS Updated Subheadline: End-to-end software and cloud engineering from commit to production.');
     }
 
-    public function test_homepage_renders_architectural_hero_with_ezgif_animation_and_reduced_motion_fallback(): void
+    public function test_homepage_renders_architectural_hero_with_dual_theme_video_and_playback_controls(): void
     {
         $this->seed(DatabaseSeeder::class);
 
         $response = $this->get('/');
 
         $response->assertStatus(200);
-        $response->assertSee('media/hero-frames/ezgif-frame-001.jpg');
-        $response->assertSee('media/hero-frames-light/ezgif-frame-001.jpg');
-        $response->assertSee('heroEzgifCanvas');
-        $response->assertSee('data-frame-count="235"', false);
+        $response->assertSee('id="heroCubeStage"', false);
+        $response->assertSee('id="heroCubeVideoDark"', false);
+        $response->assertSee('id="heroCubeVideoLight"', false);
+        $response->assertSee('media/hero-cubes-dark.webm');
+        $response->assertSee('media/hero-cubes-dark.mp4');
+        $response->assertSee('media/hero-cubes-dark-poster.webp');
+        $response->assertSee('media/hero-cubes-light.webm');
+        $response->assertSee('media/hero-cubes-light.mp4');
+        $response->assertSee('media/hero-cubes-light-poster.webp');
+        $response->assertSee('id="heroCubePlaybackToggle"', false);
+        $response->assertSee('id="heroTelemetryMeter"', false);
+        $response->assertDontSee('heroEzgifCanvas');
         $response->assertSee('ALL SYSTEMS OPERATIONAL');
         $response->assertSee('Explore Services');
         $response->assertSee('Core Disciplines');
@@ -250,5 +258,59 @@ class PublicFrontendTest extends TestCase
         $response = $this->get('/insights/' . $post->slug);
 
         $response->assertStatus(404);
+    }
+
+    public function test_mentorship_page_renders_three_paths_full_16_week_curriculum_and_accepts_enrollment_inquiry(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $response = $this->get(route('mentorship'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Practical Web Development Mentorship');
+        $response->assertSee('Learn to build software. Leverage AI. Deploy with confidence.');
+        $response->assertSee('Google Antigravity');
+        $response->assertSee('Starter');
+        $response->assertSee('₦150,000');
+        $response->assertSee('Professional');
+        $response->assertSee('₦250,000');
+        $response->assertSee('Premium');
+        $response->assertSee('₦450,000');
+
+        // Verify all 16 weeks exist in semantic HTML for tabs + SEO indexing
+        for ($w = 1; $w <= 16; $w++) {
+            $response->assertSee("WEEK {$w}");
+        }
+
+        $response->assertSee('How mentorship is delivered');
+        $response->assertSee('What students need');
+        $response->assertSee('Programme notes');
+        $response->assertSee('"@type":"Course"', false);
+        $response->assertSee('id="mentorshipForm"', false);
+
+        // Verify /mentorship appears in sitemap.xml and llms.txt
+        $this->get('/sitemap.xml')->assertStatus(200)->assertSee('/mentorship');
+        $this->get('/llms.txt')->assertStatus(200)->assertSee('Practical Web Development Mentorship');
+
+        // Verify mentorship enrollment submits cleanly through existing POST /inquiries pipeline
+        $inquiryResponse = $this->postJson(route('inquiries.store'), [
+            'name' => 'Jordan Okafor',
+            'email' => 'jordan@example.com',
+            'company' => 'Career switcher',
+            'service_interest' => 'Mentorship — Premium',
+            'engagement_mode' => 'sprint_fixed',
+            'project_type' => 'Practical Web Development Mentorship',
+            'budget_range' => '₦450,000 (16 weeks)',
+            'timeline' => 'Next Available Cohort (1–2 Weeks)',
+            'message' => 'Excited to join the 16-week Full-Stack & DevOps mentorship. Evenings work best.',
+            'website_url' => '',
+        ]);
+
+        $inquiryResponse->assertStatus(201)->assertJson(['status' => 'logged']);
+        $this->assertDatabaseHas('inquiries', [
+            'email' => 'jordan@example.com',
+            'service_interest' => 'Mentorship — Premium',
+            'budget_range' => '₦450,000 (16 weeks)',
+        ]);
     }
 }

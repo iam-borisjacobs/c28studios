@@ -69,13 +69,34 @@ class SecurityHeadersMiddleware
 
         // Strict Content-Security-Policy for public routes (leave /admin and /livewire flexible for Filament)
         if (! $request->is('admin*') && ! $request->is('livewire*')) {
+            $viteHttpOrigin = '';
+            $viteWsOrigin = '';
+
+            // Local dev only: allow the active Vite HMR dev server from public/hot so `npm run dev`
+            // (e.g. https://c28studios.test:5173) is never blocked as a cross-port origin.
+            if (app()->environment('local') && is_file(public_path('hot'))) {
+                $hotUrl = trim((string) @file_get_contents(public_path('hot')));
+                $parts = parse_url($hotUrl);
+                $scheme = $parts['scheme'] ?? '';
+                $host = $parts['host'] ?? '';
+                $port = isset($parts['port']) ? ':' . (int) $parts['port'] : '';
+                $isLocalHost = in_array($host, ['localhost', '127.0.0.1', '[::1]'], true)
+                    || str_ends_with($host, '.test');
+
+                if (in_array($scheme, ['http', 'https'], true) && $isLocalHost) {
+                    $viteHttpOrigin = " {$scheme}://{$host}{$port}";
+                    $wsScheme = $scheme === 'https' ? 'wss' : 'ws';
+                    $viteWsOrigin = " {$wsScheme}://{$host}{$port}";
+                }
+            }
+
             $csp = implode('; ', [
                 "default-src 'self'",
-                "script-src 'self' 'unsafe-inline'",
-                "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-                "font-src 'self' https://fonts.gstatic.com data:",
+                "script-src 'self' 'unsafe-inline'{$viteHttpOrigin}",
+                "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com{$viteHttpOrigin}",
+                "font-src 'self' https://fonts.gstatic.com data:{$viteHttpOrigin}",
                 "img-src 'self' data: blob: https:",
-                "connect-src 'self'",
+                "connect-src 'self'{$viteHttpOrigin}{$viteWsOrigin}",
                 "media-src 'self'",
                 "object-src 'none'",
                 "base-uri 'self'",

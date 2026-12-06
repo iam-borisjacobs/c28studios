@@ -34,6 +34,12 @@ class SeoController extends Controller
                 'changefreq' => 'weekly',
                 'priority' => '1.0',
             ],
+            [
+                'loc' => $baseUrl . '/mentorship',
+                'lastmod' => now()->toAtomString(),
+                'changefreq' => 'weekly',
+                'priority' => '0.90',
+            ],
         ];
 
         foreach ($projects as $project) {
@@ -160,6 +166,7 @@ class SeoController extends Controller
         $md[] = '- **Email**: ' . $email;
         $md[] = '- **Phone**: ' . $phone;
         $md[] = '- **Book a Consultation**: ' . $baseUrl . '/#consultation';
+        $md[] = '- **Practical Web Development Mentorship**: ' . $baseUrl . '/mentorship';
         $md[] = '';
         $md[] = '## 4-Tier Service Hierarchy';
 
@@ -214,6 +221,13 @@ class SeoController extends Controller
                 $md[] = '';
             }
         }
+
+        $md[] = '## Practical Web Development Mentorship';
+        $md[] = 'Guided, hands-on training combining web & application development, AI-assisted coding (including Google Antigravity), and DevOps fundamentals (2 live sessions weekly, 1.5–2 hours each):';
+        $md[] = '- **Starter — Web Development Fundamentals** (4 weeks · 8 classes · ₦150,000): HTML, CSS, Bootstrap/Tailwind, AI workflow, Git/GitHub, static deployment.';
+        $md[] = '- **Professional — Frontend & Application Development** (8 weeks · 16 classes · ₦250,000): Includes Starter + JavaScript, React, Tailwind dashboards, API integration, production frontend deployment.';
+        $md[] = '- **Premium — Full-Stack & DevOps Engineering** (16 weeks · 32 classes · ₦450,000): Includes Starter & Professional + PHP, Laravel, MySQL, Sanctum REST APIs, Linux, AWS EC2/S3, Docker, GitHub Actions CI/CD, and Nginx deployment.';
+        $md[] = '';
 
         return response(implode("\n", $md), 200, [
             'Content-Type' => 'text/plain; charset=UTF-8',

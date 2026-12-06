@@ -170,7 +170,9 @@ window.c28OpenModal = function (contextLabel, engagementMode = "sprint_fixed") {
     }
     if (serviceSelect && contextLabel) {
         const normalized = String(contextLabel).toLowerCase();
-        if (
+        if (normalized.includes("mentorship") || normalized.includes("training")) {
+            serviceSelect.value = "Mentorship Programme";
+        } else if (
             normalized.includes("devsecops") ||
             normalized.includes("security")
         ) {
@@ -408,147 +410,310 @@ window.addEventListener("keydown", (e) => {
     }
 });
 
-// Hero EZGIF Frame Sequence Player (Supports Dark & White/Light Theme Sequences)
-(function initHeroEzgifPlayer() {
-    const canvas = document.getElementById("heroEzgifCanvas");
-    const fallback = document.getElementById("heroEzgifFallback");
-    if (!canvas) return;
+// Hero Dual-Theme HTML5 Video Player (Time-Synced Dark <-> Light Crossfade + Motion Guardrails)
+(function initHeroCubeVideoPlayer() {
+    const stage = document.getElementById("heroCubeStage");
+    const videoWrap = document.getElementById("heroCubeVideoWrap");
+    const darkVideo = document.getElementById("heroCubeVideoDark");
+    const lightVideo = document.getElementById("heroCubeVideoLight");
+    const playbackToggle = document.getElementById("heroCubePlaybackToggle");
+    const playbackLabel = document.getElementById("heroCubePlaybackLabel");
+    const playbackIcon = document.getElementById("heroCubePlaybackIcon");
+    const meterBars = Array.from(
+        document.querySelectorAll("#heroTelemetryMeter [data-meter-bar]"),
+    );
 
-    const darkBaseUrl = canvas.dataset.baseUrlDark || canvas.dataset.baseUrl;
-    const lightBaseUrl = canvas.dataset.baseUrlLight || darkBaseUrl;
-    const totalFrames = parseInt(canvas.dataset.frameCount || "235", 10);
-    if (!darkBaseUrl || !totalFrames) return;
+    if (!stage || !darkVideo || !lightVideo) return;
 
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const frameSets = {
-        dark: new Array(totalFrames),
-        light: new Array(totalFrames),
-    };
-    const loadedSets = {
-        dark: false,
-        light: false,
-    };
+    const videos = { dark: darkVideo, light: lightVideo };
+    const DEFAULT_DURATION = 12.0;
+    const reducedMotionQuery = window.matchMedia
+        ? window.matchMedia("(prefers-reduced-motion: reduce)")
+        : null;
 
     let activeTheme = document.documentElement.classList.contains("theme-light")
         ? "light"
         : "dark";
-    let started = false;
-    let currentFrame = 0;
-    let lastTime = 0;
-    const frameInterval = 1000 / 30; // 30 fps
+    let userPaused = Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+    let inViewport = true;
+    let tabVisible = !document.hidden;
+    let switchTimer = null;
+    let switchSeq = 0;
 
-    function frameSrc(baseUrl, index) {
-        const num = String(index + 1).padStart(3, "0");
-        return `${baseUrl}/ezgif-frame-${num}.jpg`;
+    function hydrateVideo(video) {
+        if (!video || video.dataset.hydrated === "true") return;
+        const lazySources = video.querySelectorAll("source[data-src]");
+        if (lazySources.length > 0) {
+            lazySources.forEach((source) => {
+                source.setAttribute("src", source.getAttribute("data-src"));
+                source.removeAttribute("data-src");
+            });
+            video.setAttribute("preload", "auto");
+            video.load();
+        }
+        video.dataset.hydrated = "true";
     }
 
-    function drawCroppedFrame(img) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.globalCompositeOperation = "source-over";
-        ctx.drawImage(
-            img,
-            10,
-            10,
-            img.naturalWidth - 20,
-            img.naturalHeight - 20,
-            0,
-            0,
-            canvas.width,
-            canvas.height,
+    function attachErrorFallback(video) {
+        const sources = video.querySelectorAll("source");
+        const lastSource = sources[sources.length - 1];
+        const handleFallback = () => {
+            const jpgPoster = video.getAttribute("data-poster-fallback");
+            if (jpgPoster && video.getAttribute("poster") !== jpgPoster) {
+                video.setAttribute("poster", jpgPoster);
+            }
+            video.pause();
+        };
+        video.addEventListener("error", handleFallback);
+        if (lastSource) {
+            lastSource.addEventListener("error", handleFallback);
+        }
+    }
+
+    attachErrorFallback(darkVideo);
+    attachErrorFallback(lightVideo);
+
+    function shouldPlay() {
+        return !userPaused && inViewport && tabVisible;
+    }
+
+    function safePlay(video) {
+        if (!video) return;
+        video.muted = true;
+        const p = video.play();
+        if (p && typeof p.catch === "function") {
+            p.catch(() => {});
+        }
+    }
+
+    function updatePlaybackChip() {
+        if (!playbackToggle) return;
+        playbackToggle.setAttribute("aria-pressed", userPaused ? "true" : "false");
+        playbackToggle.setAttribute(
+            "aria-label",
+            userPaused
+                ? "Play background 3D cube animation"
+                : "Pause background 3D cube animation",
         );
-        if (activeTheme === "light") {
-            // Counter-balance the top-to-bottom brightness gradient in the source light frames
-            // so the entire canvas background normalizes to uniform #D1DACF from top to bottom
-            const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-            grad.addColorStop(0.0, "#e7ece6");
-            grad.addColorStop(0.25, "#e5eae4");
-            grad.addColorStop(0.5, "#dee3dd");
-            grad.addColorStop(0.75, "#d6dcd5");
-            grad.addColorStop(1.0, "#d5dbd4");
-            ctx.globalCompositeOperation = "multiply";
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.globalCompositeOperation = "source-over";
+        if (playbackLabel) {
+            playbackLabel.textContent = userPaused ? "PAUSED" : "30 FPS • LIVE";
+        }
+        if (playbackIcon) {
+            playbackIcon.textContent = userPaused ? "▶" : "II";
         }
     }
 
-    function tick(timestamp) {
-        if (!lastTime) lastTime = timestamp;
-        const elapsed = timestamp - lastTime;
-
-        if (elapsed >= frameInterval) {
-            lastTime = timestamp - (elapsed % frameInterval);
-            const currentSet = frameSets[activeTheme] || frameSets.dark;
-            const img = currentSet[currentFrame];
-            if (img && img.complete && img.naturalWidth > 0) {
-                drawCroppedFrame(img);
-                currentFrame = (currentFrame + 1) % totalFrames;
-            }
+    function syncActivePlayback() {
+        const activeVideo = videos[activeTheme];
+        const inactiveVideo = videos[activeTheme === "light" ? "dark" : "light"];
+        if (inactiveVideo && !inactiveVideo.paused) {
+            inactiveVideo.pause();
         }
-        window.requestAnimationFrame(tick);
-    }
-
-    function startPlayback() {
-        if (started) return;
-        started = true;
-        canvas.classList.remove("hidden");
-        canvas.classList.add("block");
-        if (fallback) fallback.classList.add("hidden");
-        window.requestAnimationFrame(tick);
-    }
-
-    function ensureThemeFramesLoaded(mode) {
-        const targetMode = mode === "light" ? "light" : "dark";
-        if (loadedSets[targetMode]) return;
-        loadedSets[targetMode] = true;
-
-        const baseUrl = targetMode === "light" ? lightBaseUrl : darkBaseUrl;
-        const set = frameSets[targetMode];
-
-        for (let i = 0; i < totalFrames; i++) {
-            const img = new Image();
-            img.decoding = "async";
-            if (i === 0) {
-                img.onload = () => {
-                    if (activeTheme === targetMode) {
-                        drawCroppedFrame(img);
-                        startPlayback();
-                    }
-                };
-            }
-            img.src = frameSrc(baseUrl, i);
-            set[i] = img;
+        if (shouldPlay()) {
+            hydrateVideo(activeVideo);
+            safePlay(activeVideo);
+        } else if (activeVideo && !activeVideo.paused) {
+            activeVideo.pause();
         }
     }
 
     window.c28SwitchHeroAnimationTheme = function (mode) {
-        activeTheme = mode === "light" ? "light" : "dark";
-        if (fallback) {
-            const fallbackSrc =
-                activeTheme === "light"
-                    ? fallback.dataset.srcLight
-                    : fallback.dataset.srcDark;
-            if (fallbackSrc) fallback.src = fallbackSrc;
+        const nextTheme = mode === "light" ? "light" : "dark";
+        const prevTheme = activeTheme;
+        activeTheme = nextTheme;
+        stage.setAttribute("data-active-theme", nextTheme);
+
+        const incoming = videos[nextTheme];
+        const outgoing = videos[nextTheme === "light" ? "dark" : "light"];
+        const currentSeq = ++switchSeq;
+
+        if (switchTimer) {
+            clearTimeout(switchTimer);
+            switchTimer = null;
         }
-        ensureThemeFramesLoaded(activeTheme);
-        const set = frameSets[activeTheme];
-        const immediateImg = set[currentFrame] || set[0];
-        if (immediateImg && immediateImg.complete && immediateImg.naturalWidth > 0) {
-            drawCroppedFrame(immediateImg);
+
+        incoming.classList.add("is-active");
+        incoming.removeAttribute("aria-hidden");
+        outgoing.classList.remove("is-active");
+        outgoing.setAttribute("aria-hidden", "true");
+
+        if (nextTheme === prevTheme) {
+            syncActivePlayback();
+            return;
         }
+
+        const outDuration =
+            Number.isFinite(outgoing.duration) && outgoing.duration > 0
+                ? outgoing.duration
+                : DEFAULT_DURATION;
+        const syncTime =
+            Number.isFinite(outgoing.currentTime) && outgoing.currentTime > 0
+                ? outgoing.currentTime % outDuration
+                : 0;
+
+        hydrateVideo(incoming);
+
+        const applySyncAndPlay = () => {
+            if (currentSeq !== switchSeq) return;
+            try {
+                const inDuration =
+                    Number.isFinite(incoming.duration) && incoming.duration > 0
+                        ? incoming.duration
+                        : outDuration;
+                incoming.currentTime = syncTime % inDuration;
+            } catch {}
+            if (shouldPlay()) {
+                safePlay(incoming);
+            } else {
+                incoming.pause();
+            }
+        };
+
+        if (incoming.readyState >= 1) {
+            applySyncAndPlay();
+        } else {
+            incoming.addEventListener("loadedmetadata", applySyncAndPlay, {
+                once: true,
+            });
+            if (shouldPlay()) {
+                safePlay(incoming);
+            }
+        }
+
+        switchTimer = window.setTimeout(() => {
+            if (currentSeq === switchSeq) {
+                outgoing.pause();
+            }
+        }, 260);
     };
 
-    // Initialize fallback image and preload active theme sequence immediately
-    if (fallback) {
-        const initialFallback =
-            activeTheme === "light"
-                ? fallback.dataset.srcLight
-                : fallback.dataset.srcDark;
-        if (initialFallback) fallback.src = initialFallback;
+    // Accessible manual pause / resume toggle
+    if (playbackToggle) {
+        playbackToggle.addEventListener("click", () => {
+            userPaused = !userPaused;
+            updatePlaybackChip();
+            syncActivePlayback();
+        });
     }
-    ensureThemeFramesLoaded(activeTheme);
+
+    // Pause when scrolled out of viewport to save GPU/battery
+    if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(
+            (entries) => {
+                const entry = entries[0];
+                if (!entry) return;
+                inViewport = entry.isIntersecting;
+                syncActivePlayback();
+            },
+            { threshold: 0.1 },
+        );
+        observer.observe(stage);
+    }
+
+    // Pause when tab is hidden
+    document.addEventListener("visibilitychange", () => {
+        tabVisible = !document.hidden;
+        syncActivePlayback();
+    });
+
+    // React dynamically to OS prefers-reduced-motion changes
+    if (reducedMotionQuery) {
+        const onMotionChange = (e) => {
+            userPaused = e.matches;
+            updatePlaybackChip();
+            syncActivePlayback();
+        };
+        if (typeof reducedMotionQuery.addEventListener === "function") {
+            reducedMotionQuery.addEventListener("change", onMotionChange);
+        } else if (typeof reducedMotionQuery.addListener === "function") {
+            reducedMotionQuery.addListener(onMotionChange);
+        }
+    }
+
+    // Subtle organic 14-segment telemetry equalizer loop (bars 0-8 solid, oscillating 9-11)
+    if (meterBars.length === 14) {
+        const meterLevels = [10, 11, 10, 9, 10, 11, 9, 10];
+        let meterIdx = 0;
+        window.setInterval(() => {
+            if (!shouldPlay()) return;
+            meterIdx = (meterIdx + 1) % meterLevels.length;
+            const activeCount = meterLevels[meterIdx];
+            meterBars.forEach((bar, i) => {
+                bar.classList.toggle("is-active", i < activeCount);
+            });
+        }, 1800);
+    }
+
+    // Subtle desktop pointer micro-parallax (max +/-6px, fine pointer only)
+    const finePointer =
+        window.matchMedia &&
+        window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (videoWrap && finePointer) {
+        let targetX = 0;
+        let targetY = 0;
+        let currentX = 0;
+        let currentY = 0;
+        let rafId = null;
+
+        const stepParallax = () => {
+            currentX += (targetX - currentX) * 0.08;
+            currentY += (targetY - currentY) * 0.08;
+            if (
+                Math.abs(targetX - currentX) < 0.05 &&
+                Math.abs(targetY - currentY) < 0.05
+            ) {
+                currentX = targetX;
+                currentY = targetY;
+                videoWrap.style.transform =
+                    currentX === 0 && currentY === 0
+                        ? ""
+                        : `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0)`;
+                rafId = null;
+                return;
+            }
+            videoWrap.style.transform = `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0)`;
+            rafId = window.requestAnimationFrame(stepParallax);
+        };
+
+        stage.addEventListener("mousemove", (e) => {
+            if (!shouldPlay()) return;
+            const rect = stage.getBoundingClientRect();
+            const nx = (e.clientX - rect.left) / rect.width - 0.5;
+            const ny = (e.clientY - rect.top) / rect.height - 0.5;
+            targetX = nx * 12; // +/-6px
+            targetY = ny * 12;
+            if (!rafId) rafId = window.requestAnimationFrame(stepParallax);
+        });
+
+        stage.addEventListener("mouseleave", () => {
+            targetX = 0;
+            targetY = 0;
+            if (!rafId) rafId = window.requestAnimationFrame(stepParallax);
+        });
+    }
+
+    // Initial mount hydration (downloads ONLY the active theme's single video file)
+    stage.setAttribute("data-active-theme", activeTheme);
+    const activeVideo = videos[activeTheme];
+    const inactiveVideo = videos[activeTheme === "light" ? "dark" : "light"];
+    activeVideo.classList.add("is-active");
+    activeVideo.removeAttribute("aria-hidden");
+    inactiveVideo.classList.remove("is-active");
+    inactiveVideo.setAttribute("aria-hidden", "true");
+    inactiveVideo.pause();
+
+    if (videoWrap && !(reducedMotionQuery && reducedMotionQuery.matches)) {
+        videoWrap.classList.add("is-entering");
+        window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(() => {
+                videoWrap.classList.remove("is-entering");
+                videoWrap.classList.add("is-entered");
+            });
+        });
+    }
+
+    updatePlaybackChip();
+    syncActivePlayback();
 })();
 
 // Custom C28 Select Dropdown Enhancer
@@ -706,4 +871,201 @@ window.addEventListener("keydown", (e) => {
         }
     });
 })();
+
+// Mentorship Curriculum Tabs & Direct Enrollment Form Controllers
+window.c28SelectMentorshipTrack = function (trackKey, scrollToSection = false) {
+    const key = String(trackKey || "starter");
+    const tabs = document.querySelectorAll("[data-mentorship-tab]");
+    const panels = document.querySelectorAll("[data-mentorship-panel]");
+    if (!tabs.length || !panels.length) return;
+
+    tabs.forEach((btn) => {
+        const isActive = btn.getAttribute("data-mentorship-tab") === key;
+        btn.setAttribute("aria-selected", isActive ? "true" : "false");
+        btn.className = isActive
+            ? "mentorship-tab-btn px-4 py-2.5 rounded-[2px] text-xs font-mono transition-colors border bg-neon-accent text-obsidian-950 font-bold border-neon-accent"
+            : "mentorship-tab-btn px-4 py-2.5 rounded-[2px] text-xs font-mono transition-colors border bg-[#181818] text-slate-300 border-white/15 hover:border-neon-accent/60 hover:text-white";
+    });
+
+    panels.forEach((panel) => {
+        const panelKey = panel.getAttribute("data-mentorship-panel");
+        const shouldShow = key === "all" || panelKey === key;
+        panel.classList.toggle("hidden", !shouldShow);
+    });
+
+    if (scrollToSection) {
+        const section = document.getElementById("curriculum");
+        if (section) {
+            section.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+    }
+};
+
+window.c28SelectMentorshipPackage = function (packageValue, budgetValue) {
+    const select = document.getElementById("mentorship_package");
+    const budgetInput = document.getElementById("mentorship_budget_range");
+    const form = document.getElementById("mentorshipForm");
+    const success = document.getElementById("mentorshipFormSuccess");
+
+    if (form) form.classList.remove("hidden");
+    if (success) success.classList.add("hidden");
+
+    if (select && packageValue) {
+        select.value = packageValue;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    if (budgetInput && budgetValue) {
+        budgetInput.value = budgetValue;
+    }
+    if (window.c28SyncCustomSelects) {
+        window.c28SyncCustomSelects();
+    }
+
+    const target = document.getElementById("apply");
+    if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    const nameInput = document.getElementById("mentorship_name");
+    if (nameInput) {
+        window.setTimeout(() => nameInput.focus({ preventScroll: true }), 450);
+    }
+};
+
+window.c28ResetMentorshipForm = function () {
+    const form = document.getElementById("mentorshipForm");
+    const success = document.getElementById("mentorshipFormSuccess");
+    const errorsBox = document.getElementById("mentorshipFormErrors");
+    if (errorsBox) {
+        errorsBox.classList.add("hidden");
+        errorsBox.textContent = "";
+    }
+    if (form) form.classList.remove("hidden");
+    if (success) success.classList.add("hidden");
+};
+
+window.c28SubmitMentorshipForm = async function (event) {
+    event.preventDefault();
+    const form = document.getElementById("mentorshipForm");
+    const success = document.getElementById("mentorshipFormSuccess");
+    const errorsBox = document.getElementById("mentorshipFormErrors");
+    const submitBtn = document.getElementById("mentorshipSubmitBtn");
+    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    const pkgSelect = document.getElementById("mentorship_package");
+    const budgetInput = document.getElementById("mentorship_budget_range");
+
+    if (!form) return;
+
+    if (errorsBox) {
+        errorsBox.classList.add("hidden");
+        errorsBox.textContent = "";
+    }
+
+    const selectedOpt =
+        pkgSelect && pkgSelect.selectedIndex >= 0
+            ? pkgSelect.options[pkgSelect.selectedIndex]
+            : null;
+    const budget =
+        (selectedOpt && selectedOpt.getAttribute("data-budget")) ||
+        (budgetInput && budgetInput.value) ||
+        "";
+
+    const payload = {
+        name: document.getElementById("mentorship_name")?.value || "",
+        email: document.getElementById("mentorship_email")?.value || "",
+        company: document.getElementById("mentorship_background")?.value || "",
+        service_interest: pkgSelect?.value || "Mentorship — Premium",
+        engagement_mode: "sprint_fixed",
+        project_type: "Practical Web Development Mentorship",
+        budget_range: budget,
+        timeline: document.getElementById("mentorship_timeline")?.value || "",
+        message: document.getElementById("mentorship_message")?.value || "",
+        website_url:
+            document.getElementById("mentorship_website_url")?.value || "",
+    };
+
+    const originalLabel = submitBtn
+        ? submitBtn.textContent
+        : "Request Mentorship Enrollment →";
+    if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Submitting Application...";
+    }
+
+    try {
+        const response = await fetch(
+            form.getAttribute("action") || "/inquiries",
+            {
+                method: "POST",
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json",
+                    "X-CSRF-TOKEN": csrfMeta
+                        ? csrfMeta.getAttribute("content")
+                        : "",
+                },
+                body: JSON.stringify(payload),
+            },
+        );
+
+        const data = await response.json().catch(() => ({}));
+
+        if (response.ok) {
+            form.reset();
+            if (window.c28SyncCustomSelects) {
+                window.c28SyncCustomSelects();
+            }
+            form.classList.add("hidden");
+            if (success) success.classList.remove("hidden");
+        } else if (errorsBox) {
+            const messages = [];
+            if (data.errors && typeof data.errors === "object") {
+                Object.values(data.errors).forEach((arr) => {
+                    if (Array.isArray(arr)) messages.push(...arr);
+                });
+            } else if (data.message) {
+                messages.push(data.message);
+            } else {
+                messages.push(
+                    "Unable to submit mentorship inquiry. Please check your details and try again.",
+                );
+            }
+            errorsBox.textContent = "";
+            messages.forEach((m) => {
+                const row = document.createElement("div");
+                row.textContent = `• ${String(m)}`;
+                errorsBox.appendChild(row);
+            });
+            errorsBox.classList.remove("hidden");
+        }
+    } catch {
+        if (errorsBox) {
+            errorsBox.textContent = "";
+            const row = document.createElement("div");
+            row.textContent =
+                "• Network error occurred. Please try again or reach us directly via email.";
+            errorsBox.appendChild(row);
+            errorsBox.classList.remove("hidden");
+        }
+    } finally {
+        if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalLabel;
+        }
+    }
+};
+
+(function initMentorshipBudgetSync() {
+    const pkgSelect = document.getElementById("mentorship_package");
+    const budgetInput = document.getElementById("mentorship_budget_range");
+    if (!pkgSelect || !budgetInput) return;
+
+    const syncBudget = () => {
+        const opt = pkgSelect.options[pkgSelect.selectedIndex];
+        const b = opt ? opt.getAttribute("data-budget") : "";
+        if (b) budgetInput.value = b;
+    };
+    pkgSelect.addEventListener("change", syncBudget);
+    syncBudget();
+})();
+
 
