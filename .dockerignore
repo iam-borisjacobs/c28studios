@@ -14,4 +14,5 @@ storage/framework/views/*.php
 database/*.sqlite
 database/*.sqlite-journal
 _laravel_temp
+c28_landing_page.html
 

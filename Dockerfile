@@ -76,12 +76,15 @@ COPY docker/supervisor/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 
 RUN chmod +x /usr/local/bin/entrypoint.sh \
+    && sed -i 's/^user /#user /' /etc/nginx/nginx.conf \
+    && sed -i 's/^user = www-data/user = c28user/; s/^group = www-data/group = c28user/' /usr/local/etc/php-fpm.d/www.conf \
     && mkdir -p \
         /var/www/html/storage/framework/cache \
         /var/www/html/storage/framework/sessions \
         /var/www/html/storage/framework/views \
         /var/www/html/storage/logs \
         /var/www/html/bootstrap/cache \
+        /var/lib/nginx/tmp \
         /run/nginx \
     && chown -R c28user:c28user \
         /var/www/html/storage \
@@ -94,6 +97,8 @@ EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
     CMD curl --fail --silent http://127.0.0.1:8080/up || exit 1
+
+USER c28user
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 

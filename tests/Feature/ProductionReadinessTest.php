@@ -31,6 +31,21 @@ class ProductionReadinessTest extends TestCase
         $this->assertStringContainsString('HEALTHCHECK', $dockerfile);
         $this->assertStringContainsString('http://127.0.0.1:8080/up', $dockerfile);
 
+        // Enforce non-root final USER directive (CWE-269 / T11)
+        $matchedUsers = preg_match_all('/^\s*USER\s+(\S+)\s*$/m', $dockerfile, $userMatches);
+        $this->assertGreaterThan(0, $matchedUsers, 'Dockerfile must declare a non-root USER instruction.');
+        $lastUser = end($userMatches[1]);
+        $this->assertSame('c28user', $lastUser);
+        $this->assertNotSame('root', strtolower((string) $lastUser));
+
+        $supervisor = (string) file_get_contents(base_path('docker/supervisor/supervisord.conf'));
+        $this->assertStringContainsString('user=c28user', $supervisor);
+        $this->assertStringNotContainsString('user=root', $supervisor);
+        $this->assertStringContainsString('pidfile=/tmp/supervisord.pid', $supervisor);
+
+        $dockerignore = (string) file_get_contents($dockerignorePath);
+        $this->assertStringContainsString('c28_landing_page.html', $dockerignore);
+
         $compose = (string) file_get_contents($composePath);
         $this->assertStringContainsString('mysql:8.0', $compose);
         $this->assertStringContainsString('redis:7-alpine', $compose);
@@ -78,6 +93,17 @@ class ProductionReadinessTest extends TestCase
         $this->assertStringContainsString('production-deploy-gate:', $workflow);
         $this->assertStringContainsString('aquasecurity/trivy-action', $workflow);
         $this->assertStringContainsString('php artisan test --ansi', $workflow);
+
+        // Enforce every GitHub Action `uses:` is pinned to an immutable 40-char commit SHA (CWE-1357 / T6)
+        $usesCount = preg_match_all('/^\s*uses:\s*([^\s#]+)/m', $workflow, $usesMatches);
+        $this->assertSame(5, $usesCount);
+        foreach ($usesMatches[1] as $actionRef) {
+            $this->assertMatchesRegularExpression(
+                '/^[^@]+@[0-9a-f]{40}$/',
+                $actionRef,
+                "GitHub Action '{$actionRef}' must be pinned to a full 40-character commit SHA."
+            );
+        }
 
         $prodEnv = (string) file_get_contents($prodEnvPath);
         $this->assertStringContainsString('APP_ENV=production', $prodEnv);
