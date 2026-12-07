@@ -43,8 +43,26 @@ class ProductionReadinessTest extends TestCase
         $this->assertStringNotContainsString('user=root', $supervisor);
         $this->assertStringContainsString('pidfile=/tmp/supervisord.pid', $supervisor);
 
+        $this->assertStringContainsString('php artisan filament:assets --no-interaction', $dockerfile);
+
         $dockerignore = (string) file_get_contents($dockerignorePath);
         $this->assertStringContainsString('c28_landing_page.html', $dockerignore);
+        $this->assertStringContainsString('c28_landing_page.css', $dockerignore);
+        $this->assertStringContainsString('public/css/filament', $dockerignore);
+        $this->assertStringContainsString('public/js/filament', $dockerignore);
+
+        $gitignore = (string) file_get_contents(base_path('.gitignore'));
+        $this->assertStringContainsString('/public/css/filament', $gitignore);
+        $this->assertStringContainsString('/public/js/filament', $gitignore);
+
+        $mockupHtml = (string) file_get_contents(base_path('c28_landing_page.html'));
+        $this->assertStringNotContainsString('cdn.tailwindcss.com', $mockupHtml);
+        $this->assertStringContainsString('./c28_landing_page.css', $mockupHtml);
+        $this->assertFileExists(base_path('c28_landing_page.css'));
+
+        $composer = json_decode((string) file_get_contents(base_path('composer.json')), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame('^12.0', $composer['require']['laravel/framework'] ?? null);
+        $this->assertArrayNotHasKey('audit', $composer['config'] ?? []);
 
         $compose = (string) file_get_contents($composePath);
         $this->assertStringContainsString('mysql:8.0', $compose);

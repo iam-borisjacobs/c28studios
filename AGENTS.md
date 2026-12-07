@@ -47,7 +47,7 @@ All articles, walkthroughs, case studies, and lab notes must map to one of these
 
 ## 4. Locked Tech Stack & Architectural Boundaries
 
-- **Backend Framework**: Laravel 11 (PHP 8.2+)
+- **Backend Framework**: Laravel 12 (PHP 8.2+)
 - **Database**:
   - Primary / Production / Local Development: MySQL 8.0+ (`DB_CONNECTION=mysql`, `DB_DATABASE=c28studios`)
   - Automated Testing (`phpunit.xml`): Isolated SQLite (`:memory:`) or dedicated test schema so `php artisan test` runs deterministically without mutating local development data.

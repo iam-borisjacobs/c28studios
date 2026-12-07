@@ -40,7 +40,7 @@ FROM php:8.2-fpm-alpine AS production-runtime
 
 LABEL maintainer="C28 — Software & Cloud Engineering <engineering@c28studios.com>"
 LABEL org.opencontainers.image.title="C28 — Software & Cloud Engineering"
-LABEL org.opencontainers.image.description="Production Laravel 11 + Filament v3 Control Plane Container"
+LABEL org.opencontainers.image.description="Production Laravel 12 + Filament v3 Control Plane Container"
 
 RUN apk add --no-cache \
     nginx \
@@ -86,9 +86,13 @@ RUN chmod +x /usr/local/bin/entrypoint.sh \
         /var/www/html/bootstrap/cache \
         /var/lib/nginx/tmp \
         /run/nginx \
+    && php artisan package:discover --no-interaction \
+    && php artisan filament:assets --no-interaction \
     && chown -R c28user:c28user \
         /var/www/html/storage \
         /var/www/html/bootstrap/cache \
+        /var/www/html/public/css/filament \
+        /var/www/html/public/js/filament \
         /var/lib/nginx \
         /var/log/nginx \
         /run/nginx

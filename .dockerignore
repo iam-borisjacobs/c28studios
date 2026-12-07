@@ -14,5 +14,8 @@ storage/framework/views/*.php
 database/*.sqlite
 database/*.sqlite-journal
 _laravel_temp
+public/css/filament
+public/js/filament
 c28_landing_page.html
+c28_landing_page.css
 

@@ -19,6 +19,9 @@ Route::get('/insights/{post:slug}', [PostController::class, 'show'])
     ->where('post', '[a-z0-9\-]+')
     ->name('posts.show');
 
+// Intentionally public write-only consultation & mentorship lead capture form.
+// Protected by web CSRF middleware, throttle:5,1, StoreInquiryRequest validation/XSS filtering,
+// and honeypot field (website_url). Reading/updating/deleting inquiries requires admin auth in /admin.
 Route::post('/inquiries', [InquiryController::class, 'store'])
     ->middleware('throttle:5,1')
     ->name('inquiries.store');
