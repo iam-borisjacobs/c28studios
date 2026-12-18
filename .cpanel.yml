@@ -1,0 +1,16 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/maxihold/c28studios.dev
+    - /bin/mkdir -p $DEPLOYPATH $DEPLOYPATH/storage/logs $DEPLOYPATH/storage/framework/cache $DEPLOYPATH/storage/framework/sessions $DEPLOYPATH/storage/framework/views $DEPLOYPATH/bootstrap/cache 2>/dev/null || true
+    # Copy tracked files while preserving hidden dotfiles on cPanel (such as live .env)
+    - /bin/cp -R * $DEPLOYPATH/
+    - /bin/chmod -R 775 $DEPLOYPATH/storage $DEPLOYPATH/bootstrap/cache 2>/dev/null || true
+    # Resolve PHP 8.2+ CLI binary for Laravel 12
+    - PHP_BIN=$([ -x /opt/cpanel/ea-php83/root/usr/bin/php ] && echo /opt/cpanel/ea-php83/root/usr/bin/php || ([ -x /opt/cpanel/ea-php82/root/usr/bin/php ] && echo /opt/cpanel/ea-php82/root/usr/bin/php || command -v php))
+    - COMPOSER_BIN=$([ -x /opt/cpanel/composer/bin/composer ] && echo /opt/cpanel/composer/bin/composer || command -v composer || true)
+    - cd $DEPLOYPATH && if [ -n "$COMPOSER_BIN" ]; then $PHP_BIN $COMPOSER_BIN install --no-dev --no-interaction --prefer-dist --optimize-autoloader; fi
+    - cd $DEPLOYPATH && if command -v npm >/dev/null 2>&1; then npm ci --no-audit --no-fund && npm run build; fi
+    - cd $DEPLOYPATH && $PHP_BIN artisan filament:assets --no-interaction || true
+    # Run database migrations and production caches once .env is configured on cPanel
+    - cd $DEPLOYPATH && if [ -f "$DEPLOYPATH/.env" ]; then $PHP_BIN artisan storage:link || true; $PHP_BIN artisan migrate --force; $PHP_BIN artisan optimize:clear; $PHP_BIN artisan config:cache; $PHP_BIN artisan route:cache; $PHP_BIN artisan view:cache; fi

@@ -129,5 +129,32 @@ class ProductionReadinessTest extends TestCase
         $this->assertStringContainsString('SESSION_DRIVER=redis', $prodEnv);
         $this->assertStringContainsString('CACHE_STORE=redis', $prodEnv);
     }
+
+    public function test_cpanel_deployment_config_and_env_template_are_valid(): void
+    {
+        $cpanelPath = base_path('.cpanel.yml');
+        $cpanelEnvPath = base_path('.env.cpanel.example');
+
+        $this->assertFileExists($cpanelPath);
+        $this->assertFileExists($cpanelEnvPath);
+
+        $cpanel = (string) file_get_contents($cpanelPath);
+        $this->assertStringContainsString('export DEPLOYPATH=/home/maxihold/c28studios.dev', $cpanel);
+        $this->assertStringContainsString('/bin/cp -R * $DEPLOYPATH/', $cpanel);
+        $this->assertStringContainsString('ea-php82', $cpanel);
+        $this->assertStringContainsString('artisan filament:assets --no-interaction', $cpanel);
+        $this->assertStringContainsString('artisan storage:link', $cpanel);
+        $this->assertStringContainsString('artisan migrate --force', $cpanel);
+        $this->assertStringContainsString('if [ -f "$DEPLOYPATH/.env" ]', $cpanel);
+
+        $cpanelEnv = (string) file_get_contents($cpanelEnvPath);
+        $this->assertStringContainsString('APP_ENV=production', $cpanelEnv);
+        $this->assertStringContainsString('APP_DEBUG=false', $cpanelEnv);
+        $this->assertStringContainsString('APP_URL=https://c28studios.dev', $cpanelEnv);
+        $this->assertStringContainsString('DB_HOST=127.0.0.1', $cpanelEnv);
+        $this->assertStringContainsString('SESSION_DRIVER=database', $cpanelEnv);
+        $this->assertStringContainsString('CACHE_STORE=database', $cpanelEnv);
+        $this->assertStringContainsString('QUEUE_CONNECTION=database', $cpanelEnv);
+    }
 }
 
