@@ -6,7 +6,7 @@
 # ------------------------------------------------------------------------------
 # Stage 1: Frontend Asset Compilation (Vite + Tailwind CSS v3.4)
 # ------------------------------------------------------------------------------
-FROM node:20-alpine AS frontend-assets
+FROM node:20-alpine AS frontend-assets 
 
 WORKDIR /app
 
