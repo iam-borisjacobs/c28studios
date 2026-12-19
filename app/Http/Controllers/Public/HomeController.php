@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
-use App\Models\Faq;
 use App\Models\Post;
 use App\Models\PricingTier;
 use App\Models\Project;
@@ -27,55 +26,38 @@ class HomeController extends Controller
         }
 
         try {
-            $projects = Project::query()->with('service')->published()->ordered()->get();
-
-            $sprintTiers = PricingTier::query()
-                ->active()
-                ->forBillingMode(PricingTier::MODE_SPRINT_FIXED)
+            $projects = Project::query()
+                ->with('service')
+                ->published()
+                ->orderByDesc('is_featured')
                 ->ordered()
-                ->get();
-
-            $retainerTiers = PricingTier::query()
-                ->active()
-                ->forBillingMode(PricingTier::MODE_MONTHLY_RETAINER)
-                ->ordered()
+                ->limit(3)
                 ->get();
 
             $posts = Post::query()
                 ->published()
                 ->orderByDesc('published_at')
                 ->orderByDesc('id')
-                ->limit(6)
+                ->limit(3)
                 ->get();
 
-            $faqs = Faq::query()->active()->ordered()->get();
+            $startingSprint = PricingTier::query()
+                ->active()
+                ->forBillingMode(PricingTier::MODE_SPRINT_FIXED)
+                ->ordered()
+                ->first();
         } catch (\Throwable) {
             $projects = collect();
-            $sprintTiers = collect();
-            $retainerTiers = collect();
             $posts = collect();
-            $faqs = collect();
-        }
-
-        $codeArtifacts = $projects
-            ->flatMap(fn (Project $p) => is_array($p->code_artifacts) ? $p->code_artifacts : [])
-            ->unique('title')
-            ->values()
-            ->all();
-
-        if (empty($codeArtifacts)) {
-            $codeArtifacts = self::defaultCodeArtifacts();
+            $startingSprint = null;
         }
 
         return view('welcome', [
             'settings' => $settings,
             'services' => $services,
             'projects' => $projects,
-            'sprintTiers' => $sprintTiers,
-            'retainerTiers' => $retainerTiers,
             'posts' => $posts,
-            'faqs' => $faqs,
-            'codeArtifacts' => $codeArtifacts,
+            'startingSprint' => $startingSprint,
         ]);
     }
 
@@ -220,7 +202,7 @@ class HomeController extends Controller
     /**
      * @return array<int, array<string, mixed>>
      */
-    protected static function defaultServices(): array
+    public static function defaultServices(): array
     {
         return [
             [
@@ -277,7 +259,7 @@ class HomeController extends Controller
     /**
      * @return array<int, array<string, string>>
      */
-    protected static function defaultCodeArtifacts(): array
+    public static function defaultCodeArtifacts(): array
     {
         return [
             [

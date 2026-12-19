@@ -45,7 +45,7 @@
                 '@type' => 'ListItem',
                 'position' => 2,
                 'name' => 'Projects & Lab',
-                'item' => route('home') . '#projects',
+                'item' => route('projects.index'),
             ],
             [
                 '@type' => 'ListItem',
@@ -75,7 +75,7 @@
             <nav class="flex items-center gap-2 text-xs font-mono text-slate-400" aria-label="Breadcrumb">
                 <a href="{{ route('home') }}" class="hover:text-neon-400 transition">Home</a>
                 <span>/</span>
-                <a href="{{ route('home') }}#projects" class="hover:text-neon-400 transition">Projects &amp; Lab</a>
+                <a href="{{ route('projects.index') }}" class="hover:text-neon-400 transition">Projects &amp; Lab</a>
                 <span>/</span>
                 <span class="text-neon-400 truncate">{{ $project->title }}</span>
             </nav>

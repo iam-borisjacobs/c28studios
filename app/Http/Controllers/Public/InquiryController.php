@@ -38,7 +38,7 @@ class InquiryController extends Controller
             ], 201);
         }
 
-        return redirect(route('home') . '#consultation')
+        return redirect(route('contact') . '#consultation')
             ->with('inquiry_submitted', 'Your engineering inquiry has been logged in the C28 pipeline. We will follow up within 1 business day.');
     }
 }

@@ -30,7 +30,7 @@ class LeadCaptureInquiryTest extends TestCase
             'website_url' => '',
         ]);
 
-        $htmlResponse->assertRedirect(route('home') . '#consultation');
+        $htmlResponse->assertRedirect(route('contact') . '#consultation');
         $htmlResponse->assertSessionHas('inquiry_submitted');
 
         $this->assertDatabaseHas('inquiries', [

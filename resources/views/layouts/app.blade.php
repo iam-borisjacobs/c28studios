@@ -117,12 +117,13 @@
                 </a>
 
                 <nav class="hidden lg:flex items-center gap-5 xl:gap-7 text-[11px] font-mono uppercase tracking-[0.14em] text-slate-400" aria-label="Primary Navigation">
-                    <a href="{{ route('home') }}#services" class="hover:text-white transition-colors"><span class="text-slate-600 mr-1.5">/</span>Services</a>
-                    <a href="{{ route('home') }}#blueprint" class="hover:text-white transition-colors"><span class="text-slate-600 mr-1.5">/</span>Blueprint</a>
-                    <a href="{{ route('home') }}#projects" class="hover:text-white transition-colors"><span class="text-slate-600 mr-1.5">/</span>Projects</a>
-                    <a href="{{ route('home') }}#engagement" class="hover:text-white transition-colors"><span class="text-slate-600 mr-1.5">/</span>Pricing</a>
-                    <a href="{{ route('home') }}#insights" class="hover:text-white transition-colors"><span class="text-slate-600 mr-1.5">/</span>Lab Notes</a>
+                    <a href="{{ route('services.index') }}" class="{{ request()->routeIs('services.*') ? 'text-neon-400 font-semibold' : 'hover:text-white' }} transition-colors"><span class="text-slate-600 mr-1.5">/</span>Services</a>
+                    <a href="{{ route('blueprint.index') }}" class="{{ request()->routeIs('blueprint.*') ? 'text-neon-400 font-semibold' : 'hover:text-white' }} transition-colors"><span class="text-slate-600 mr-1.5">/</span>Blueprint</a>
+                    <a href="{{ route('projects.index') }}" class="{{ request()->routeIs('projects.*') ? 'text-neon-400 font-semibold' : 'hover:text-white' }} transition-colors"><span class="text-slate-600 mr-1.5">/</span>Projects</a>
+                    <a href="{{ route('pricing.index') }}" class="{{ request()->routeIs('pricing.*') ? 'text-neon-400 font-semibold' : 'hover:text-white' }} transition-colors"><span class="text-slate-600 mr-1.5">/</span>Pricing</a>
+                    <a href="{{ route('posts.index') }}" class="{{ request()->routeIs('posts.*') ? 'text-neon-400 font-semibold' : 'hover:text-white' }} transition-colors"><span class="text-slate-600 mr-1.5">/</span>Lab Notes</a>
                     <a href="{{ route('mentorship') }}" class="{{ request()->routeIs('mentorship') ? 'text-neon-400 font-semibold' : 'hover:text-white' }} transition-colors"><span class="text-slate-600 mr-1.5">/</span>Mentorship</a>
+                    <a href="{{ route('contact') }}" class="{{ request()->routeIs('contact') ? 'text-neon-400 font-semibold' : 'hover:text-white' }} transition-colors"><span class="text-slate-600 mr-1.5">/</span>Contact</a>
                 </nav>
 
                 <div class="flex items-center gap-2 shrink-0">
@@ -159,13 +160,13 @@
 
         <!-- Mobile Navigation Drawer -->
         <div id="c28MobileNav" class="hidden lg:hidden bg-obsidian-950 border-t border-white/15 px-5 py-4 space-y-2.5 text-xs font-mono uppercase tracking-wider text-slate-300">
-            <a href="{{ route('home') }}#services" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-2 hover:text-neon-accent">/ Services</a>
-            <a href="{{ route('home') }}#blueprint" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-2 hover:text-neon-accent">/ Blueprint</a>
-            <a href="{{ route('home') }}#projects" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-2 hover:text-neon-accent">/ Projects</a>
-            <a href="{{ route('home') }}#engagement" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-2 hover:text-neon-accent">/ Pricing</a>
-            <a href="{{ route('home') }}#insights" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-2 hover:text-neon-accent">/ Lab Notes</a>
+            <a href="{{ route('services.index') }}" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-2 {{ request()->routeIs('services.*') ? 'text-neon-400 font-semibold' : 'hover:text-neon-accent' }}">/ Services</a>
+            <a href="{{ route('blueprint.index') }}" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-2 {{ request()->routeIs('blueprint.*') ? 'text-neon-400 font-semibold' : 'hover:text-neon-accent' }}">/ Blueprint</a>
+            <a href="{{ route('projects.index') }}" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-2 {{ request()->routeIs('projects.*') ? 'text-neon-400 font-semibold' : 'hover:text-neon-accent' }}">/ Projects</a>
+            <a href="{{ route('pricing.index') }}" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-2 {{ request()->routeIs('pricing.*') ? 'text-neon-400 font-semibold' : 'hover:text-neon-accent' }}">/ Pricing &amp; FAQ</a>
+            <a href="{{ route('posts.index') }}" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-2 {{ request()->routeIs('posts.*') ? 'text-neon-400 font-semibold' : 'hover:text-neon-accent' }}">/ Lab Notes</a>
             <a href="{{ route('mentorship') }}" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-2 {{ request()->routeIs('mentorship') ? 'text-neon-400 font-semibold' : 'hover:text-neon-accent' }}">/ Mentorship</a>
-            <a href="{{ route('home') }}#faq" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-2 hover:text-neon-accent">/ FAQ</a>
+            <a href="{{ route('contact') }}" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-2 {{ request()->routeIs('contact') ? 'text-neon-400 font-semibold' : 'hover:text-neon-accent' }}">/ Contact</a>
             <div class="pt-2 border-t border-white/10 sm:hidden">
                 <button
                     type="button"
@@ -210,19 +211,19 @@
                 <div>
                     <h4 class="text-xs font-mono uppercase tracking-wider text-white mb-4">Service Hierarchy</h4>
                     <ul class="space-y-2.5 text-xs text-slate-400">
-                        <li><a href="{{ route('home') }}#services" class="hover:text-neon-400 transition">01 • DevOps &amp; Cloud</a></li>
-                        <li><a href="{{ route('home') }}#services" class="hover:text-neon-400 transition">02 • DevSecOps Integration</a></li>
-                        <li><a href="{{ route('home') }}#services" class="hover:text-neon-400 transition">03 • Software Development</a></li>
-                        <li><a href="{{ route('home') }}#services" class="hover:text-neon-400 transition">04 • Website Development</a></li>
+                        <li><a href="{{ route('services.index') }}#service-devops-cloud-engineering" class="hover:text-neon-400 transition">01 • DevOps &amp; Cloud</a></li>
+                        <li><a href="{{ route('services.index') }}#service-devsecops-integration" class="hover:text-neon-400 transition">02 • DevSecOps Integration</a></li>
+                        <li><a href="{{ route('services.index') }}#service-software-development" class="hover:text-neon-400 transition">03 • Software Development</a></li>
+                        <li><a href="{{ route('services.index') }}#service-website-development" class="hover:text-neon-400 transition">04 • Website Development</a></li>
                     </ul>
                 </div>
 
                 <div>
                     <h4 class="text-xs font-mono uppercase tracking-wider text-white mb-4">Architecture</h4>
                     <ul class="space-y-2.5 text-xs text-slate-400">
-                        <li><a href="{{ route('home') }}#blueprint" class="hover:text-neon-400 transition">10-Step Blueprint</a></li>
-                        <li><a href="{{ route('home') }}#projects" class="hover:text-neon-400 transition">Case Studies &amp; Lab</a></li>
-                        <li><a href="{{ route('home') }}#insights" class="hover:text-neon-400 transition">Engineering Walkthroughs</a></li>
+                        <li><a href="{{ route('blueprint.index') }}" class="hover:text-neon-400 transition">10-Step Blueprint</a></li>
+                        <li><a href="{{ route('projects.index') }}" class="hover:text-neon-400 transition">Case Studies &amp; Lab</a></li>
+                        <li><a href="{{ route('posts.index') }}" class="hover:text-neon-400 transition">Engineering Walkthroughs</a></li>
                         <li><a href="{{ route('mentorship') }}" class="hover:text-neon-400 transition">Web Dev Mentorship</a></li>
                         <li><a href="{{ $githubUrl }}" target="_blank" rel="noopener" class="hover:text-neon-400 transition">GitHub Repository</a></li>
                     </ul>
@@ -232,9 +233,9 @@
                     <h4 class="text-xs font-mono uppercase tracking-wider text-white mb-4">Control &amp; Scope</h4>
                     <ul class="space-y-2.5 text-xs text-slate-400">
                         <li><button type="button" onclick="window.c28OpenModal && window.c28OpenModal('Footer Consultation')" class="hover:text-neon-400 transition">Book a Consultation</button></li>
-                        <li><a href="{{ route('home') }}#engagement" class="hover:text-neon-400 transition">Sprint &amp; Retainer Tiers</a></li>
-                        <li><a href="{{ route('home') }}#faq" class="hover:text-neon-400 transition">Founder &amp; Technical FAQ</a></li>
-                        <li><a href="{{ route('home') }}#consultation" class="hover:text-neon-400 transition">Scope Your Project</a></li>
+                        <li><a href="{{ route('pricing.index') }}" class="hover:text-neon-400 transition">Sprint &amp; Retainer Tiers</a></li>
+                        <li><a href="{{ route('pricing.index') }}#faq" class="hover:text-neon-400 transition">Founder &amp; Technical FAQ</a></li>
+                        <li><a href="{{ route('contact') }}" class="hover:text-neon-400 transition">Scope Your Project</a></li>
                     </ul>
                 </div>
             </div>

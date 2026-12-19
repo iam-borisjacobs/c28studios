@@ -1068,4 +1068,32 @@ window.c28SubmitMentorshipForm = async function (event) {
     syncBudget();
 })();
 
+// Archive filter pills for /projects and /insights
+window.c28FilterProjects = function (workType) {
+    document.querySelectorAll("[data-project-filter]").forEach((btn) => {
+        const active = btn.getAttribute("data-project-filter") === workType;
+        btn.className = active
+            ? "px-4 py-2 rounded-full text-xs font-mono font-bold transition btn-emerald text-obsidian-950"
+            : "px-4 py-2 rounded-full text-xs font-mono text-slate-300 bg-obsidian-950/90 border border-white/15 hover:border-neon-400/50 transition";
+    });
+    document.querySelectorAll("[data-project-card]").forEach((card) => {
+        const cardType = card.getAttribute("data-work-type");
+        card.classList.toggle("hidden", workType !== "all" && cardType !== workType);
+    });
+};
+
+window.c28FilterPosts = function (category) {
+    document.querySelectorAll("[data-post-filter]").forEach((btn) => {
+        const active = btn.getAttribute("data-post-filter") === category;
+        btn.className = active
+            ? "px-3.5 py-1.5 rounded-full text-xs font-mono font-bold transition btn-emerald text-obsidian-950"
+            : "px-3.5 py-1.5 rounded-full text-xs font-mono text-slate-300 bg-obsidian-950/90 border border-white/15 hover:border-neon-400/50 transition";
+    });
+    document.querySelectorAll("[data-post-card]").forEach((card) => {
+        const cardCat = card.getAttribute("data-category");
+        card.classList.toggle("hidden", category !== "all" && cardCat !== category);
+    });
+};
+
+
 

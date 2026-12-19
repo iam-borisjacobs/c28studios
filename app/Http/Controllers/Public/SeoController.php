@@ -35,10 +35,46 @@ class SeoController extends Controller
                 'priority' => '1.0',
             ],
             [
+                'loc' => $baseUrl . '/services',
+                'lastmod' => now()->toAtomString(),
+                'changefreq' => 'weekly',
+                'priority' => '0.95',
+            ],
+            [
+                'loc' => $baseUrl . '/blueprint',
+                'lastmod' => now()->toAtomString(),
+                'changefreq' => 'monthly',
+                'priority' => '0.85',
+            ],
+            [
+                'loc' => $baseUrl . '/projects',
+                'lastmod' => now()->toAtomString(),
+                'changefreq' => 'weekly',
+                'priority' => '0.90',
+            ],
+            [
+                'loc' => $baseUrl . '/pricing',
+                'lastmod' => now()->toAtomString(),
+                'changefreq' => 'weekly',
+                'priority' => '0.90',
+            ],
+            [
+                'loc' => $baseUrl . '/insights',
+                'lastmod' => now()->toAtomString(),
+                'changefreq' => 'weekly',
+                'priority' => '0.85',
+            ],
+            [
                 'loc' => $baseUrl . '/mentorship',
                 'lastmod' => now()->toAtomString(),
                 'changefreq' => 'weekly',
                 'priority' => '0.90',
+            ],
+            [
+                'loc' => $baseUrl . '/contact',
+                'lastmod' => now()->toAtomString(),
+                'changefreq' => 'monthly',
+                'priority' => '0.85',
             ],
         ];
 
@@ -165,8 +201,13 @@ class SeoController extends Controller
         $md[] = '- **Official Website**: https://' . ltrim($website, 'https://');
         $md[] = '- **Email**: ' . $email;
         $md[] = '- **Phone**: ' . $phone;
-        $md[] = '- **Book a Consultation**: ' . $baseUrl . '/#consultation';
+        $md[] = '- **Services & Architecture**: ' . $baseUrl . '/services';
+        $md[] = '- **10-Step Delivery Blueprint**: ' . $baseUrl . '/blueprint';
+        $md[] = '- **Projects & Lab Archive**: ' . $baseUrl . '/projects';
+        $md[] = '- **Pricing & FAQ**: ' . $baseUrl . '/pricing';
+        $md[] = '- **Engineering Walkthroughs**: ' . $baseUrl . '/insights';
         $md[] = '- **Practical Web Development Mentorship**: ' . $baseUrl . '/mentorship';
+        $md[] = '- **Book a Consultation / Scope Intake**: ' . $baseUrl . '/contact';
         $md[] = '';
         $md[] = '## 4-Tier Service Hierarchy';
 

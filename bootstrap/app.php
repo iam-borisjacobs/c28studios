@@ -30,7 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 $request->session()->regenerateToken();
             }
 
-            $targetUrl = url()->previous() ?: (route('home', [], false) . '#consultation');
+            $targetUrl = url()->previous() ?: (route('contact', [], false) . '#consultation');
 
             return redirect($targetUrl)
                 ->withInput($request->except(['_token', 'website_url']))

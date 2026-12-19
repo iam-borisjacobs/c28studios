@@ -120,6 +120,12 @@ class SecurityAndSeoTest extends TestCase
         $sitemap->assertStatus(200);
         $this->assertStringContainsString('application/xml', (string) $sitemap->headers->get('Content-Type'));
         $sitemap->assertSee('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', false);
+        $sitemap->assertSee('/services', false);
+        $sitemap->assertSee('/blueprint', false);
+        $sitemap->assertSee('/projects', false);
+        $sitemap->assertSee('/pricing', false);
+        $sitemap->assertSee('/insights', false);
+        $sitemap->assertSee('/contact', false);
         $sitemap->assertSee('/projects/zero-downtime-docker-nginx-cicd-reference', false);
         $sitemap->assertSee('/insights/moving-web-application-localhost-to-production-docker-nginx', false);
         $sitemap->assertDontSee($unpublishedProject->slug);
@@ -161,8 +167,13 @@ class SecurityAndSeoTest extends TestCase
         $home->assertSee('<meta property="og:title"', false);
         $home->assertSee('application/ld+json', false);
         $home->assertSee('ProfessionalService', false);
-        $home->assertSee('FAQPage', false);
         $home->assertSee('/llms.txt', false);
+
+        // Pricing Page FAQPage JSON-LD
+        $pricing = $this->get(route('pricing.index'));
+        $pricing->assertStatus(200);
+        $pricing->assertSee('FAQPage', false);
+        $pricing->assertSee('BreadcrumbList', false);
 
         // Project Detail SEO & JSON-LD
         $project = Project::query()->published()->firstOrFail();

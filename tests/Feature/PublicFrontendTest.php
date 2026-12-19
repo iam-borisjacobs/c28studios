@@ -15,7 +15,7 @@ class PublicFrontendTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_homepage_renders_seeded_services_projects_pricing_posts_and_faqs(): void
+    public function test_homepage_renders_concise_summary_and_links_to_dedicated_pages(): void
     {
         $this->seed(DatabaseSeeder::class);
 
@@ -23,7 +23,7 @@ class PublicFrontendTest extends TestCase
 
         $response->assertStatus(200);
 
-        // 4-Tier Service Hierarchy
+        // 4-Tier Service Hierarchy Summary
         $response->assertSee('DevOps & Cloud Engineering');
         $response->assertSee('DevSecOps Integration');
         $response->assertSee('Software Development');
@@ -33,35 +33,81 @@ class PublicFrontendTest extends TestCase
         $response->assertSee('03 • Supporting Service');
         $response->assertSee('04 • Supporting Service');
 
-        // Seeded Projects + Mandatory Client Production vs. Lab Demonstration Distinction
+        // Featured Projects Snapshot + Mandatory Client Production vs. Lab Demonstration Distinction
         $response->assertSee('End-to-End Docker, Nginx TLS 1.3 & GitHub Actions Production Pipeline');
-        $response->assertSee('Automated DevSecOps Container Vulnerability & Secret Isolation Gate');
-        $response->assertSee('Full-Stack Web Platform & Hardened Cloud Control Plane');
         $response->assertSee('Production Client Work');
         $response->assertSee('C28 Lab Demonstration');
 
-        // Seeded Pricing Tiers (Sprint Fixed + Monthly Retainer)
-        $response->assertSee('Deployment & Server Setup');
-        $response->assertSee('DevOps & DevSecOps Pipeline');
-        $response->assertSee('Software + Cloud Engineering');
-        $response->assertSee('$1,200');
-        $response->assertSee('$2,500');
-        $response->assertSee('$4,200+');
-        $response->assertSee('$750');
-        $response->assertSee('$1,600');
-        $response->assertSee('$3,200');
+        // Links to dedicated pages (replacing cluttered single-page anchor stack)
+        $response->assertSee(route('services.index'));
+        $response->assertSee(route('blueprint.index'));
+        $response->assertSee(route('projects.index'));
+        $response->assertSee(route('pricing.index'));
+        $response->assertSee(route('posts.index'));
+        $response->assertSee(route('mentorship'));
+        $response->assertSee(route('contact'));
 
-        // Seeded Engineering Posts & FAQs
-        $response->assertSee('Practical DevOps Demonstrations');
-        $response->assertSee('DevSecOps & Security');
-        $response->assertSee('Moving a Web Application from Localhost to Production with Docker & Nginx');
-        $response->assertSee('How do Software Development, DevOps, and DevSecOps fit together at C28?');
+        // Decluttered homepage no longer embeds the full control plane console, pricing grids, or FAQ accordion
+        $response->assertDontSee('id="consoleTerminalLogs"', false);
+        $response->assertDontSee('id="pricingGridSprint"', false);
+        $response->assertDontSee('id="bpStepNumber"', false);
     }
 
-    public function test_homepage_reflects_live_database_updates_to_pricing_and_site_settings(): void
+    public function test_dedicated_pages_render_full_cms_sections_and_live_database_updates(): void
     {
         $this->seed(DatabaseSeeder::class);
 
+        // 1. /services — 4-tier breakdown, interactive control plane, code artifacts & scenarios
+        $servicesResp = $this->get(route('services.index'));
+        $servicesResp->assertStatus(200);
+        $servicesResp->assertSee('How Our Connected Engineering Studio Works');
+        $servicesResp->assertSee('id="consoleTerminalLogs"', false);
+        $servicesResp->assertSee('id="codeBlockContent"', false);
+        $servicesResp->assertSee('Real Engineering Problems We Solve For Teams');
+
+        // 2. /blueprint — 10-step delivery sequence
+        $blueprintResp = $this->get(route('blueprint.index'));
+        $blueprintResp->assertStatus(200);
+        $blueprintResp->assertSee('From Local Application To Hardened Production');
+        $blueprintResp->assertSee('id="bpStepNumber"', false);
+
+        // 3. /projects — full projects & lab archive with work_type filters
+        $projectsResp = $this->get(route('projects.index'));
+        $projectsResp->assertStatus(200);
+        $projectsResp->assertSee('End-to-End Docker, Nginx TLS 1.3 & GitHub Actions Production Pipeline');
+        $projectsResp->assertSee('Automated DevSecOps Container Vulnerability & Secret Isolation Gate');
+        $projectsResp->assertSee('Full-Stack Web Platform & Hardened Cloud Control Plane');
+        $projectsResp->assertSee('Production Client Work');
+        $projectsResp->assertSee('C28 Lab Demonstration');
+
+        // 4. /pricing — sprint + retainer pricing tiers & FAQs
+        $pricingResp = $this->get(route('pricing.index'));
+        $pricingResp->assertStatus(200);
+        $pricingResp->assertSee('Deployment & Server Setup');
+        $pricingResp->assertSee('DevOps & DevSecOps Pipeline');
+        $pricingResp->assertSee('Software + Cloud Engineering');
+        $pricingResp->assertSee('$1,200');
+        $pricingResp->assertSee('$2,500');
+        $pricingResp->assertSee('$4,200+');
+        $pricingResp->assertSee('$750');
+        $pricingResp->assertSee('$1,600');
+        $pricingResp->assertSee('$3,200');
+        $pricingResp->assertSee('How do Software Development, DevOps, and DevSecOps fit together at C28?');
+
+        // 5. /insights — engineering walkthroughs archive with 5 category filters
+        $postsResp = $this->get(route('posts.index'));
+        $postsResp->assertStatus(200);
+        $postsResp->assertSee('Practical DevOps Demonstrations');
+        $postsResp->assertSee('DevSecOps & Security');
+        $postsResp->assertSee('Moving a Web Application from Localhost to Production with Docker & Nginx');
+
+        // 6. /contact — full architecture scoping intake form
+        $contactResp = $this->get(route('contact'));
+        $contactResp->assertStatus(200);
+        $contactResp->assertSee('Scope Your Engineering Sprint Or Cloud Pipeline');
+        $contactResp->assertSee('id="inquiry_name"', false);
+
+        // Live database updates propagate immediately to both homepage and dedicated pages
         $tier = PricingTier::query()->where('slug', 'sprint-devops-devsecops-pipeline')->firstOrFail();
         $tier->update([
             'price_label' => '$9,950',
@@ -79,13 +125,15 @@ class PublicFrontendTest extends TestCase
             'hero'
         );
 
-        $response = $this->get('/');
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('Live CMS Updated Outcome: Automated zero-downtime Docker & CI/CD pipelines.')
+            ->assertSee('Live CMS Updated Subheadline: End-to-end software and cloud engineering from commit to production.');
 
-        $response->assertStatus(200);
-        $response->assertSee('$9,950');
-        $response->assertSee('Enterprise DevSecOps & HA Overhaul');
-        $response->assertSee('Live CMS Updated Outcome: Automated zero-downtime Docker & CI/CD pipelines.');
-        $response->assertSee('Live CMS Updated Subheadline: End-to-end software and cloud engineering from commit to production.');
+        $this->get(route('pricing.index'))
+            ->assertStatus(200)
+            ->assertSee('$9,950')
+            ->assertSee('Enterprise DevSecOps & HA Overhaul');
     }
 
     public function test_homepage_renders_architectural_hero_with_dual_theme_video_and_playback_controls(): void
