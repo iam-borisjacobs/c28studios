@@ -45,7 +45,8 @@ LABEL maintainer="C28 — Software & Cloud Engineering <engineering@c28studios.c
 LABEL org.opencontainers.image.title="C28 — Software & Cloud Engineering"
 LABEL org.opencontainers.image.description="Production Laravel 12 + Filament v3 Control Plane Container"
 
-RUN apk add --no-cache \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache \
     nginx \
     supervisor \
     curl \

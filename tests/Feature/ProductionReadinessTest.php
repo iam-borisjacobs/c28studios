@@ -29,6 +29,7 @@ class ProductionReadinessTest extends TestCase
         $this->assertStringContainsString('--ignore-platform-req=ext-intl', $dockerfile);
         $this->assertStringContainsString('--ignore-platform-req=php', $dockerfile);
         $this->assertStringContainsString('FROM php:8.2-fpm-alpine AS production-runtime', $dockerfile);
+        $this->assertStringContainsString('apk upgrade --no-cache', $dockerfile);
         $this->assertStringContainsString('c28user', $dockerfile);
         $this->assertStringContainsString('HEALTHCHECK', $dockerfile);
         $this->assertStringContainsString('http://127.0.0.1:8080/up', $dockerfile);
