@@ -26,6 +26,8 @@ class ProductionReadinessTest extends TestCase
         $dockerfile = (string) file_get_contents($dockerfilePath);
         $this->assertStringContainsString('FROM node:20-alpine AS frontend-assets', $dockerfile);
         $this->assertStringContainsString('FROM composer:2 AS vendor-deps', $dockerfile);
+        $this->assertStringContainsString('--ignore-platform-req=ext-intl', $dockerfile);
+        $this->assertStringContainsString('--ignore-platform-req=php', $dockerfile);
         $this->assertStringContainsString('FROM php:8.2-fpm-alpine AS production-runtime', $dockerfile);
         $this->assertStringContainsString('c28user', $dockerfile);
         $this->assertStringContainsString('HEALTHCHECK', $dockerfile);

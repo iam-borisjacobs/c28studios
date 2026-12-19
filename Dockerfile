@@ -31,7 +31,10 @@ RUN composer install \
     --no-interaction \
     --no-scripts \
     --prefer-dist \
-    --optimize-autoloader
+    --optimize-autoloader \
+    --ignore-platform-req=php \
+    --ignore-platform-req=ext-intl \
+    --ignore-platform-req=ext-zip
 
 # ------------------------------------------------------------------------------
 # Stage 3: Hardened Production Runtime (PHP 8.2-FPM Alpine + Nginx + Supervisor)
@@ -86,6 +89,7 @@ RUN chmod +x /usr/local/bin/entrypoint.sh \
         /var/www/html/bootstrap/cache \
         /var/lib/nginx/tmp \
         /run/nginx \
+    && rm -f /var/www/html/bootstrap/cache/*.php \
     && php artisan package:discover --no-interaction \
     && php artisan filament:assets --no-interaction \
     && chown -R c28user:c28user \
