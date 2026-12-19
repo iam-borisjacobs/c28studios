@@ -31,6 +31,7 @@
         : 'https://github.com/iam-borisjacobs/c28studios';
     $defaultMetaDescription = $brandStatement . ' Partner with C28 for DevOps & Cloud Engineering, DevSecOps Integration, SaaS Software Development, and high-conversion Website Development.';
     $defaultOgImage = $logoTopUrl !== '' ? $logoTopUrl : asset('media/hero-cubes-dark-poster.jpg');
+    $faviconUrl = $logoTopUrl !== '' ? $logoTopUrl : asset('favicon.png');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-default-theme="{{ $defaultTheme }}" class="scroll-smooth {{ $defaultTheme === 'light' ? 'theme-light' : 'dark' }}">
@@ -43,6 +44,9 @@
     <meta name="description" content="@yield('meta_description', $defaultMetaDescription)">
     <meta name="keywords" content="@yield('meta_keywords', 'C28 Studios, C28 Software and Cloud Engineering, DevOps Engineering, Cloud Engineering, CI/CD Pipelines, GitHub Actions, Docker Containerization, DevSecOps Integration, Trivy Security Scanning, Linux Server Hardening, Nginx Reverse Proxy, SaaS Software Development, Website Development, Technical SEO')">
     <meta name="robots" content="@yield('meta_robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1')">
+    <link rel="icon" type="image/png" href="{{ $faviconUrl }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <link rel="canonical" href="@yield('canonical_url', url()->current())">
     <link rel="alternate" type="text/markdown" href="{{ url('/llms.txt') }}" title="{{ $brandName }} — AI &amp; LLM Discovery Summary">
 

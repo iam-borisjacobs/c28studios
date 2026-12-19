@@ -29,6 +29,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->brandName('C28 Control Plane')
+            ->favicon(asset('favicon.png'))
             ->darkMode(true)
             ->colors([
                 'primary' => Color::Emerald,
