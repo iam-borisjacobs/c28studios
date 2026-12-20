@@ -165,10 +165,12 @@ class C28ContentSeeder extends Seeder
                 'client_or_context' => 'C28 Engineering Lab Reference Architecture',
                 'problem_summary' => 'Small engineering teams frequently deploy by SSHing into a single server and running git pull, leading to dependency drift, failed builds in production, and release downtime.',
                 'solution_summary' => 'Engineered a 10-step reproducible delivery blueprint using multi-stage Docker images, Trivy CVE gates inside GitHub Actions, encrypted runtime secret injection, and an Nginx TLS 1.3 reverse proxy with health-checked upstream rollouts.',
+                'challenges_summary' => 'Resolving PHP-FPM/Nginx non-root permissions on Alpine Linux, aligning Composer platform extensions inside multi-stage builds, and guaranteeing zero-downtime upstream swaps during container restarts.',
+                'verification_context' => 'Simulated Lab Environment — measured across repeatable multi-stage Docker builds and automated GitHub Actions CI/CD runs; not an SLA claim for an external client.',
                 'outcome_metrics' => [
-                    ['label' => 'Release Downtime', 'value' => '0m'],
-                    ['label' => 'Automated Checks', 'value' => '100%'],
-                    ['label' => 'Image Build Time', 'value' => '18.4s'],
+                    ['label' => 'Simulated Cutover', 'value' => '0m'],
+                    ['label' => 'Automated CI Gates', 'value' => '100%'],
+                    ['label' => 'Lab Build Time', 'value' => '18.4s'],
                 ],
                 'tech_stack' => ['Docker', 'GitHub Actions', 'Nginx', 'Ubuntu LTS', 'Trivy', 'Let\'s Encrypt'],
                 'architecture_steps' => $blueprintSteps,
@@ -199,6 +201,8 @@ class C28ContentSeeder extends Seeder
                 'client_or_context' => 'C28 Security Engineering Lab',
                 'problem_summary' => 'Application repositories often accumulate leaked environment variables, unpinned base images, and unpatched OS/library CVEs that go unnoticed until after deployment.',
                 'solution_summary' => 'Implemented an automated GitHub Actions security gate combining secret scanning, Composer/NPM lockfile auditing, non-root Alpine container hardening, and Trivy CRITICAL/HIGH severity blocking before registry push.',
+                'challenges_summary' => 'Eliminating false-positive noise while enforcing non-root container execution (USER c28user), pinning all GitHub Actions to 40-char commit SHAs, and automatically patching Alpine OS CVEs via apk upgrade.',
+                'verification_context' => 'Verified inside live GitHub Actions workflow runs against the C28 production container image using Aqua Trivy (CRITICAL/HIGH gate).',
                 'outcome_metrics' => [
                     ['label' => 'Critical CVEs Allowed', 'value' => '0'],
                     ['label' => 'Plaintext Repo Secrets', 'value' => '0'],
@@ -231,16 +235,18 @@ class C28ContentSeeder extends Seeder
                 'slug' => 'multi-tenant-saas-application-and-cloud-deployment',
                 'service_id' => $services['software-development']->id ?? null,
                 'title' => 'Full-Stack Web Platform & Hardened Cloud Control Plane',
-                'work_type' => Project::WORK_TYPE_CLIENT_PRODUCTION,
-                'client_or_context' => 'Production Web & Cloud Delivery Architecture',
+                'work_type' => Project::WORK_TYPE_ENGINEERING_PROJECT,
+                'client_or_context' => 'C28 Studios Studio Platform (Engineering Project)',
                 'problem_summary' => 'Growing businesses often split software development and server operations across disconnected contractors, resulting in slow pages, manual content updates, and fragile hosting.',
-                'solution_summary' => 'Built a unified Laravel 11 + MySQL + Filament v3 CMS control plane with dynamic Builder blocks, Tailwind CSS v3.4 obsidian/emerald frontend, and containerized Linux/Nginx deployment architecture.',
+                'solution_summary' => 'Built a unified Laravel 12 + MySQL + Filament v3 CMS control plane with dynamic Builder blocks, Tailwind CSS v3.4 obsidian/emerald frontend, and dual Docker + cPanel deployment workflows.',
+                'challenges_summary' => 'Isolating public Alpine/Vite bundles from Filament Livewire admin runtimes, harmonizing MariaDB vs. MySQL 8 collations across environments, and shipping 45 automated feature tests.',
+                'verification_context' => 'C28 Engineering Project — designed, built, and operated live by C28 Studios on c28studios.dev with automated PHPUnit & Trivy verification.',
                 'outcome_metrics' => [
                     ['label' => 'Core Services Unified', 'value' => '4 Tiers'],
                     ['label' => 'CMS Control Plane', 'value' => 'Filament v3'],
-                    ['label' => 'Deployment Readiness', 'value' => '100%'],
+                    ['label' => 'Automated Tests', 'value' => '45+'],
                 ],
-                'tech_stack' => ['Laravel 11', 'MySQL 8.0', 'FilamentPHP v3', 'Tailwind CSS', 'Alpine.js', 'Docker'],
+                'tech_stack' => ['Laravel 12', 'MySQL / MariaDB', 'FilamentPHP v3', 'Tailwind CSS', 'Alpine.js', 'Docker'],
                 'architecture_steps' => $blueprintSteps,
                 'code_artifacts' => [$codeArtifacts[2]],
                 'builder_blocks' => [
@@ -877,6 +883,62 @@ class C28ContentSeeder extends Seeder
             'cta',
             SiteSetting::TYPE_TEXT,
             'Primary header and hero call-to-action button label'
+        );
+
+        SiteSetting::setValue(
+            'founder.name',
+            'Boris Jacobs',
+            'founder',
+            SiteSetting::TYPE_TEXT,
+            'Founder full name displayed in the About C28 Studios section'
+        );
+
+        SiteSetting::setValue(
+            'founder.role',
+            'Founder & Lead Software / Cloud Engineer',
+            'founder',
+            SiteSetting::TYPE_TEXT,
+            'Founder role title displayed in the About C28 Studios section'
+        );
+
+        SiteSetting::setValue(
+            'founder.bio',
+            'C28 Studios is a founder-led software and cloud engineering studio focused on helping startups and growing businesses build, deploy, and operate reliable digital products.',
+            'founder',
+            SiteSetting::TYPE_TEXT,
+            'Primary About C28 Studios founder introduction paragraph'
+        );
+
+        SiteSetting::setValue(
+            'founder.background',
+            'Founded by a software developer with hands-on web application development experience and a primary focus on cloud infrastructure, Docker containerization, CI/CD automation, and practical DevSecOps. We work directly with clients to design maintainable systems, improve software delivery, and establish reliable engineering practices.',
+            'founder',
+            SiteSetting::TYPE_TEXT,
+            'Secondary founder technical background paragraph'
+        );
+
+        SiteSetting::setValue(
+            'founder.photo',
+            '',
+            'founder',
+            SiteSetting::TYPE_IMAGE,
+            'Optional professional founder portrait uploaded via Filament Admin'
+        );
+
+        SiteSetting::setValue(
+            'founder.github_url',
+            'https://github.com/iam-borisjacobs',
+            'founder',
+            SiteSetting::TYPE_TEXT,
+            'Founder GitHub profile URL'
+        );
+
+        SiteSetting::setValue(
+            'founder.linkedin_url',
+            '',
+            'founder',
+            SiteSetting::TYPE_TEXT,
+            'Founder LinkedIn profile URL (leave blank to hide until added)'
         );
     }
 

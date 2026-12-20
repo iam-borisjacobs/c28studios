@@ -51,6 +51,7 @@ class PageController extends Controller
     {
         return view('pages.blueprint', [
             'settings' => HomeController::resolveSettings(),
+            'workflowStages' => HomeController::defaultWorkflowStages(),
         ]);
     }
 

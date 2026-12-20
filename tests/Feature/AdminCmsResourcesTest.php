@@ -40,6 +40,7 @@ class AdminCmsResourcesTest extends TestCase
             '/admin/posts',
             '/admin/faqs',
             '/admin/site-settings',
+            '/admin/testimonials',
         ];
 
         foreach ($routes as $route) {
@@ -73,7 +74,7 @@ class AdminCmsResourcesTest extends TestCase
         Livewire::test(C28StatsOverview::class)
             ->assertSee('Active Services')
             ->assertSee('Published Projects')
-            ->assertSee('1 Client Production • 2 Lab Demonstrations')
+            ->assertSee('0 Client Case Studies • 3 Studio & Lab')
             ->assertSee('Active Engagement Tiers')
             ->assertSee('3 Fixed Sprints • 3 Monthly Retainers')
             ->assertSee('Published Lab Notes & Posts');

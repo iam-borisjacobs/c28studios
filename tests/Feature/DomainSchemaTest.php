@@ -52,14 +52,21 @@ class DomainSchemaTest extends TestCase
 
         $this->assertTrue($labProject->isLabDemonstration());
         $this->assertFalse($labProject->isClientProduction());
-        $this->assertSame('C28 Lab Demonstration', $labProject->workTypeLabel());
+        $this->assertSame('Lab Demonstration', $labProject->workTypeLabel());
 
         $this->assertTrue($clientProject->isClientProduction());
         $this->assertFalse($clientProject->isLabDemonstration());
-        $this->assertSame('Production Client Work', $clientProject->workTypeLabel());
+        $this->assertSame('Client Case Study', $clientProject->workTypeLabel());
+
+        $engineeringProject = Project::factory()->create([
+            'work_type' => Project::WORK_TYPE_ENGINEERING_PROJECT,
+            'service_id' => $service->id,
+        ]);
+        $this->assertTrue($engineeringProject->isEngineeringProject());
+        $this->assertSame('Engineering Project', $engineeringProject->workTypeLabel());
 
         $this->assertSame($service->id, $labProject->service->id);
-        $this->assertCount(2, $service->projects);
+        $this->assertCount(3, $service->projects);
 
         // Deleting service should nullOnDelete service_id without deleting the project
         $service->delete();

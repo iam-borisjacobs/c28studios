@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Project;
+use App\Models\Testimonial;
 use Illuminate\Contracts\View\View;
 
 class ProjectController extends Controller
@@ -16,12 +17,21 @@ class ProjectController extends Controller
                 ->published()
                 ->ordered()
                 ->get();
+
+            $testimonials = Testimonial::query()
+                ->with('project')
+                ->published()
+                ->verified()
+                ->ordered()
+                ->get();
         } catch (\Throwable) {
             $projects = collect();
+            $testimonials = collect();
         }
 
         return view('projects.index', [
             'projects' => $projects,
+            'testimonials' => $testimonials,
             'settings' => HomeController::resolveSettings(),
         ]);
     }

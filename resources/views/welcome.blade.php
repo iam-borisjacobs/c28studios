@@ -11,6 +11,29 @@
     $seoPhone = (string) ($settings['contact.phone'] ?? '803 3880 229');
     $seoSiteUrl = rtrim((string) config('app.url', 'https://www.c28studios.dev'), '/');
 
+    $founderName = trim((string) ($settings['founder.name'] ?? 'Boris Jacobs')) ?: 'Boris Jacobs';
+    $founderRole = trim((string) ($settings['founder.role'] ?? 'Founder & Lead Software / Cloud Engineer'));
+    $founderBio = trim((string) ($settings['founder.bio'] ?? 'C28 Studios is a founder-led software and cloud engineering studio focused on helping startups and growing businesses build, deploy, and operate reliable digital products.'));
+    $founderBackground = trim((string) ($settings['founder.background'] ?? 'Founded by a software developer with hands-on web application development experience and a primary focus on cloud infrastructure, Docker containerization, CI/CD automation, and practical DevSecOps.'));
+    $founderPhoto = trim((string) ($settings['founder.photo'] ?? ''));
+    $founderPhotoUrl = $founderPhoto !== ''
+        ? (str_starts_with($founderPhoto, 'http://') || str_starts_with($founderPhoto, 'https://') || str_starts_with($founderPhoto, '/') ? $founderPhoto : asset('storage/' . ltrim($founderPhoto, '/')))
+        : '';
+    $founderGithub = trim((string) ($settings['founder.github_url'] ?? 'https://github.com/iam-borisjacobs'));
+    $founderLinkedin = trim((string) ($settings['founder.linkedin_url'] ?? ''));
+
+    $coreServices = $services->filter(fn ($s) => in_array($s->tier, ['primary', 'secondary'], true))->values();
+    $supportingServices = $services->filter(fn ($s) => ! in_array($s->tier, ['primary', 'secondary'], true))->values();
+
+    $workTypeBadgeClass = static function (string $workType): string {
+        return match ($workType) {
+            'client_production' => 'bg-emerald-500/20 text-neon-400 border border-emerald-500/40',
+            'engineering_project' => 'bg-indigo-500/20 text-indigo-300 border border-indigo-400/35',
+            'technical_research' => 'bg-amber-500/15 text-amber-300 border border-amber-400/35',
+            default => 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30',
+        };
+    };
+
     $serviceCatalogItems = $services->map(fn ($s) => [
         '@type' => 'Offer',
         'itemOffered' => [
@@ -30,7 +53,11 @@
         'url' => $seoSiteUrl,
         'email' => $seoEmail,
         'telephone' => $seoPhone,
-        'priceRange' => '$$',
+        'founder' => [
+            '@type' => 'Person',
+            'name' => $founderName,
+            'jobTitle' => $founderRole,
+        ],
         'knowsAbout' => [
             'DevOps & Cloud Engineering',
             'CI/CD Pipelines (GitHub Actions)',
@@ -71,14 +98,11 @@
     <section class="bg-[#181818] border-b border-white/15">
         <div class="w-full px-3 sm:px-6 lg:px-10 xl:px-12">
             <div class="w-full border-x border-white/15 relative">
-                <!-- Top Intersection Crosshairs -->
                 <span aria-hidden="true" class="hidden lg:block absolute -top-2.5 -left-1.5 font-mono text-xs text-white/40 select-none pointer-events-none">+</span>
                 <span aria-hidden="true" class="hidden lg:block absolute -top-2.5 left-1/2 -translate-x-1/2 font-mono text-xs text-white/40 select-none pointer-events-none">+</span>
                 <span aria-hidden="true" class="hidden lg:block absolute -top-2.5 -right-1.5 font-mono text-xs text-white/40 select-none pointer-events-none">+</span>
 
-                <!-- Primary 50/50 Split Grid -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 border-b border-white/15">
-                    <!-- Left Cell: Headline, Subheadline & Sharp CTAs -->
                     <div class="lg:col-span-6 bg-hero-hatch px-6 py-10 sm:px-10 sm:py-14 lg:px-14 lg:py-16 xl:px-16 flex flex-col justify-center border-b lg:border-b-0 lg:border-r border-white/15">
                         <div class="inline-flex items-center gap-2 px-3 py-1 border border-white/20 bg-[#181818]/90 text-[11px] font-mono text-slate-300 tracking-wide w-fit mb-7">
                             <span>{{ $heroBadge }}</span>
@@ -110,7 +134,6 @@
                         </div>
                     </div>
 
-                    <!-- Right Cell: Dual-Theme HTML5 Video 3D Dotted Dual-Cube Telemetry Viewport -->
                     @php
                         $initialHeroLight = ($settings['theme.mode'] ?? 'system') === 'light';
                     @endphp
@@ -119,7 +142,6 @@
                         data-active-theme="{{ $initialHeroLight ? 'light' : 'dark' }}"
                         class="hero-cube-stage lg:col-span-6 bg-hero-cube-grid relative flex items-center justify-center overflow-hidden min-h-[340px] sm:min-h-[440px] lg:min-h-[540px] xl:min-h-[600px]"
                     >
-                        <!-- Top Telemetry HUD Bar -->
                         <div class="absolute top-4 inset-x-4 z-20 flex items-center justify-between pointer-events-none">
                             <span class="hero-hud-chip inline-flex items-center gap-2 px-2.5 py-1 bg-[#181818]/90 border border-neon-500/35 text-[10px] font-mono font-medium uppercase tracking-[0.16em] text-neon-accent backdrop-blur-sm tabular-nums">
                                 <span class="hero-hud-pulse w-1.5 h-1.5 bg-neon-accent inline-block shrink-0" aria-hidden="true"></span>
@@ -131,15 +153,11 @@
                                 aria-hidden="true"
                             >
                                 @for($bar = 0; $bar < 14; $bar++)
-                                    <span
-                                        data-meter-bar="{{ $bar }}"
-                                        class="hero-meter-bar {{ $bar < 10 ? 'is-active' : '' }}"
-                                    ></span>
+                                    <span data-meter-bar="{{ $bar }}" class="hero-meter-bar {{ $bar < 10 ? 'is-active' : '' }}"></span>
                                 @endfor
                             </div>
                         </div>
 
-                        <!-- Dual-Theme Synchronized HTML5 Video Stack -->
                         <div id="heroCubeVideoWrap" class="hero-cube-video-stack relative w-full h-full max-w-[580px] max-h-[580px] aspect-square flex items-center justify-center select-none">
                             <video
                                 id="heroCubeVideoDark"
@@ -194,7 +212,6 @@
                             </video>
                         </div>
 
-                        <!-- Minimal Accessible Playback Toggle -->
                         <div class="absolute bottom-3 right-4 z-20 flex items-center">
                             <button
                                 type="button"
@@ -210,7 +227,7 @@
                     </div>
                 </div>
 
-                <!-- Bottom 50/50 Strip: Engineering Stack & Verifiable Metrics -->
+                <!-- Bottom 50/50 Strip: Stack & Transparent Pipeline Targets -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 relative bg-[#181818]">
                     <span aria-hidden="true" class="hidden lg:block absolute -bottom-2.5 -left-1.5 font-mono text-xs text-white/40 select-none pointer-events-none">+</span>
                     <span aria-hidden="true" class="hidden lg:block absolute -bottom-2.5 left-1/2 -translate-x-1/2 font-mono text-xs text-white/40 select-none pointer-events-none">+</span>
@@ -229,11 +246,11 @@
                             <div class="text-xl sm:text-2xl font-mono font-semibold text-white">04<span class="text-neon-accent">_</span></div>
                         </div>
                         <div class="px-4 sm:px-7 py-5">
-                            <div class="text-[10px] font-mono uppercase tracking-widest text-slate-500 mb-1.5">Release Downtime</div>
+                            <div class="text-[10px] font-mono uppercase tracking-widest text-slate-500 mb-1.5">Simulated Cutover</div>
                             <div class="text-xl sm:text-2xl font-mono font-semibold text-white">0m<span class="text-neon-accent">_</span></div>
                         </div>
                         <div class="px-4 sm:px-7 py-5">
-                            <div class="text-[10px] font-mono uppercase tracking-widest text-slate-500 mb-1.5">Security Gates</div>
+                            <div class="text-[10px] font-mono uppercase tracking-widest text-slate-500 mb-1.5">CI Trivy Gates</div>
                             <div class="text-xl sm:text-2xl font-mono font-semibold text-white">100%<span class="text-neon-accent">_</span></div>
                         </div>
                     </div>
@@ -242,16 +259,16 @@
         </div>
     </section>
 
-    <!-- SECTION 02: CONCISE 4-TIER SERVICES OVERVIEW -->
+    <!-- SECTION 02: DEVOPS-FIRST 4-TIER SERVICE HIERARCHY -->
     <section id="services" class="py-16 sm:py-20 bg-obsidian-950/60 border-b border-emerald-500/15">
         <div class="w-full px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
                 <div class="max-w-2xl">
                     <span class="inline-block px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-widest text-neon-400 section-badge mb-3">
-                        4-TIER SERVICE HIERARCHY
+                        DELIBERATE SERVICE HIERARCHY
                     </span>
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                        One Studio From Application Code To Cloud Operations
+                        DevOps &amp; Cloud First, Backed by Full-Stack Engineering
                     </h2>
                 </div>
                 <a
@@ -263,51 +280,93 @@
                 </a>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
-                @foreach($services as $service)
+            <!-- Core Specialization Row: 01 Primary (DevOps) & 02 Secondary (DevSecOps) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-5">
+                @foreach($coreServices as $service)
+                    @php $isPrimary = $service->tier === 'primary'; @endphp
                     <a
                         href="{{ route('services.index') }}#service-{{ $service->slug }}"
-                        class="glass-card rounded-2xl p-6 flex flex-col justify-between group hover:border-neon-400/50 transition"
+                        class="{{ $isPrimary ? 'lg:col-span-7 glass-card-highlight' : 'lg:col-span-5 glass-card border-emerald-500/35' }} rounded-3xl p-7 sm:p-8 flex flex-col justify-between group hover:border-neon-400/70 transition"
                     >
                         <div>
-                            <span class="inline-block text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-4 {{ $service->tier === 'primary' ? 'bg-emerald-500/20 text-neon-400 border border-emerald-500/35' : ($service->tier === 'secondary' ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/20' : 'bg-white/5 text-slate-300 border border-white/10') }}">
-                                {{ $service->tier_badge ?? $service->tierLabel() }}
-                            </span>
-                            <h3 class="text-base sm:text-lg font-bold text-white group-hover:text-neon-400 transition-colors mb-2">
+                            <div class="flex items-center justify-between gap-2 mb-4">
+                                <span class="inline-block text-[11px] font-mono uppercase tracking-wider px-3 py-1 rounded-full {{ $isPrimary ? 'bg-neon-400 text-obsidian-950 font-bold' : 'bg-emerald-500/15 text-neon-400 border border-emerald-500/30' }}">
+                                    {{ $service->tier_badge ?? $service->tierLabel() }}
+                                </span>
+                                <span class="text-[10px] font-mono uppercase text-slate-400">
+                                    {{ $isPrimary ? 'CORE FOCUS' : 'SECURITY LAYER' }}
+                                </span>
+                            </div>
+                            <h3 class="{{ $isPrimary ? 'text-xl sm:text-2xl' : 'text-lg sm:text-xl' }} font-extrabold text-white group-hover:text-neon-400 transition-colors mb-2.5">
                                 {{ $service->title }}
                             </h3>
-                            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                            <p class="text-sm text-slate-300 leading-relaxed mb-5">
                                 {{ $service->short_outcome }}
                             </p>
+                            @if(is_array($service->deliverables) && count($service->deliverables) > 0)
+                                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs font-mono text-slate-300">
+                                    @foreach(array_slice($service->deliverables, 0, 4) as $deliv)
+                                        <li class="flex items-start gap-1.5"><span class="text-neon-400">&#10003;</span><span>{{ $deliv }}</span></li>
+                                    @endforeach
+                                </ul>
+                            @endif
                         </div>
-                        <div class="pt-5 mt-5 border-t border-emerald-500/10 text-[11px] font-mono text-neon-400 flex items-center justify-between">
-                            <span>Inspect deliverables</span>
+                        <div class="pt-5 mt-6 border-t border-emerald-500/15 text-xs font-mono font-bold text-neon-400 flex items-center justify-between">
+                            <span>Inspect architecture &amp; deliverables</span>
                             <span>&rarr;</span>
                         </div>
                     </a>
                 @endforeach
             </div>
+
+            <!-- Supporting Engineering Services Row: 03 Software Dev & 04 Website Dev -->
+            @if($supportingServices->isNotEmpty())
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    @foreach($supportingServices as $service)
+                        <a
+                            href="{{ route('services.index') }}#service-{{ $service->slug }}"
+                            class="glass-card rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group hover:border-emerald-500/40 transition"
+                        >
+                            <div class="min-w-0">
+                                <span class="inline-block text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2.5 bg-white/5 text-slate-300 border border-white/10">
+                                    {{ $service->tier_badge ?? $service->tierLabel() }}
+                                </span>
+                                <h3 class="text-base font-bold text-white group-hover:text-neon-400 transition-colors mb-1">
+                                    {{ $service->title }}
+                                </h3>
+                                <p class="text-xs text-slate-400 leading-relaxed">
+                                    {{ $service->short_outcome }}
+                                </p>
+                            </div>
+                            <span class="text-xs font-mono text-neon-400 shrink-0">Details &rarr;</span>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
         </div>
     </section>
 
-    <!-- SECTION 03: FEATURED PROJECTS & LAB SNAPSHOT -->
+    <!-- SECTION 03: FEATURED WORK, CASE STUDIES & LAB DEMONSTRATIONS -->
     @if($projects->isNotEmpty())
         <section id="projects" class="py-16 sm:py-20 border-b border-emerald-500/15">
             <div class="w-full px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20">
                 <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
                     <div class="max-w-2xl">
                         <span class="inline-block px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-widest text-neon-400 section-badge mb-3">
-                            PROOF OF EXECUTION
+                            TRANSPARENT ENGINEERING PROOF
                         </span>
-                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                            Production Systems &amp; Lab Demonstrations
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-2">
+                            Client Case Studies, Engineering Projects &amp; Lab Demonstrations
                         </h2>
+                        <p class="text-xs sm:text-sm text-slate-400">
+                            Every project is explicitly labeled so you always know what was delivered for a client versus demonstrated in C28's engineering lab.
+                        </p>
                     </div>
                     <a
                         href="{{ route('projects.index') }}"
                         class="text-xs font-mono font-bold text-neon-400 hover:text-neon-accent inline-flex items-center gap-1.5 shrink-0"
                     >
-                        <span>View All Architecture Dossiers</span>
+                        <span>View All Dossiers</span>
                         <span>&rarr;</span>
                     </a>
                 </div>
@@ -317,7 +376,7 @@
                         <article class="glass-card rounded-2xl p-6 flex flex-col justify-between border border-emerald-500/20">
                             <div>
                                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
-                                    <span class="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full {{ $project->isClientProduction() ? 'bg-emerald-500/20 text-neon-400 border border-emerald-500/40' : 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30' }}">
+                                    <span class="text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full {{ $workTypeBadgeClass($project->work_type) }}">
                                         {{ $project->workTypeLabel() }}
                                     </span>
                                     @if($project->service)
@@ -331,9 +390,15 @@
                                     </a>
                                 </h3>
 
-                                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-5">
+                                <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-4">
                                     {{ Str::limit($project->solution_summary, 145) }}
                                 </p>
+
+                                @if(filled($project->verification_context))
+                                    <p class="text-[11px] font-mono text-slate-400 bg-obsidian-950/80 border border-white/10 rounded-lg px-3 py-2 mb-4 leading-relaxed">
+                                        {{ Str::limit($project->verification_context, 120) }}
+                                    </p>
+                                @endif
                             </div>
 
                             <div class="pt-4 border-t border-emerald-500/15 flex items-center justify-between">
@@ -356,13 +421,128 @@
         </section>
     @endif
 
-    <!-- SECTION 04: LATEST LAB NOTES + BLUEPRINT & MENTORSHIP SPOTLIGHT -->
-    <section class="py-16 sm:py-20 bg-obsidian-950/70 border-b border-white/15">
+    <!-- SECTION 04: HOW WE WORK — 6-STAGE C28 ENGINEERING WORKFLOW -->
+    <section id="how-we-work" class="py-16 sm:py-20 bg-obsidian-950/60 border-b border-emerald-500/15">
+        <div class="w-full px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                <div class="max-w-2xl">
+                    <span class="inline-block px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-widest text-neon-400 section-badge mb-3">
+                        HOW WE WORK
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                        The 6-Stage C28 Engineering Workflow
+                    </h2>
+                </div>
+                <a
+                    href="{{ route('blueprint.index') }}"
+                    class="text-xs font-mono font-bold text-neon-400 hover:text-neon-accent inline-flex items-center gap-1.5 shrink-0"
+                >
+                    <span>Explore Technical 10-Step Blueprint</span>
+                    <span>&rarr;</span>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                @foreach($workflowStages as $stage)
+                    <div class="glass-card rounded-2xl p-6 border border-emerald-500/20">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-neon-400 font-mono text-xs font-bold">
+                                {{ $stage['number'] }}
+                            </span>
+                            <h3 class="text-base font-bold text-white">{{ $stage['title'] }}</h3>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                            {{ $stage['summary'] }}
+                        </p>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <!-- OPTIONAL SECTION: VERIFIED CLIENT TESTIMONIALS (ONLY RENDERED WHEN REAL QUOTES EXIST) -->
+    @if($testimonials->isNotEmpty())
+        <section id="testimonials" class="py-16 sm:py-20 border-b border-emerald-500/15">
+            <div class="w-full px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20">
+                <div class="max-w-2xl mb-10">
+                    <span class="inline-block px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-widest text-neon-400 section-badge mb-3">
+                        VERIFIED CLIENT FEEDBACK
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                        What Clients Say About Working With C28
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    @foreach($testimonials as $testimonial)
+                        <blockquote class="glass-card rounded-2xl p-6 flex flex-col justify-between border border-emerald-500/25">
+                            <p class="text-sm text-slate-200 leading-relaxed italic mb-5">
+                                "{{ $testimonial->quote }}"
+                            </p>
+                            <footer class="pt-4 border-t border-emerald-500/15">
+                                <div class="text-sm font-bold text-white">{{ $testimonial->author_name }}</div>
+                                <div class="text-xs font-mono text-neon-400">
+                                    {{ trim(implode(' · ', array_filter([$testimonial->author_role, $testimonial->company]))) }}
+                                </div>
+                            </footer>
+                        </blockquote>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    <!-- SECTION 05: ABOUT C28 STUDIOS (FOUNDER-LED) & RECENT LAB NOTES -->
+    <section id="about" class="py-16 sm:py-20 bg-obsidian-950/70 border-b border-white/15">
         <div class="w-full px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                <!-- Left: Latest Lab Notes -->
-                <div class="lg:col-span-7">
-                    <div class="flex items-end justify-between gap-4 mb-6">
+                <!-- Left: Founder-Led About C28 Studios Card -->
+                <div class="lg:col-span-6 glass-card rounded-3xl p-7 sm:p-9 border border-emerald-500/25">
+                    <span class="inline-block px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-widest text-neon-400 section-badge mb-4">
+                        ABOUT C28 STUDIOS
+                    </span>
+                    <h2 class="text-2xl font-extrabold text-white tracking-tight mb-4">
+                        A Founder-Led Engineering Studio
+                    </h2>
+
+                    <div class="flex items-center gap-4 mb-5">
+                        @if($founderPhotoUrl !== '')
+                            <img src="{{ $founderPhotoUrl }}" alt="{{ $founderName }}" class="w-16 h-16 rounded-2xl object-cover border border-emerald-500/40 shrink-0">
+                        @else
+                            <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center font-mono text-lg font-bold text-neon-400 shrink-0">
+                                {{ collect(explode(' ', $founderName))->map(fn ($w) => strtoupper(substr($w, 0, 1)))->take(2)->implode('') }}
+                            </div>
+                        @endif
+                        <div>
+                            <div class="text-base font-bold text-white">{{ $founderName }}</div>
+                            <div class="text-xs font-mono text-neon-400">{{ $founderRole }}</div>
+                        </div>
+                    </div>
+
+                    <p class="text-sm text-slate-200 leading-relaxed mb-3">
+                        {{ $founderBio }}
+                    </p>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-6">
+                        {{ $founderBackground }}
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-3 pt-4 border-t border-emerald-500/15 text-xs font-mono">
+                        @if($founderGithub !== '')
+                            <a href="{{ $founderGithub }}" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-lg bg-obsidian-950 border border-white/15 hover:border-neon-400 text-slate-200 hover:text-neon-400 transition">
+                                GitHub Profile &rarr;
+                            </a>
+                        @endif
+                        @if($founderLinkedin !== '')
+                            <a href="{{ $founderLinkedin }}" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-lg bg-obsidian-950 border border-white/15 hover:border-neon-400 text-slate-200 hover:text-neon-400 transition">
+                                LinkedIn Profile &rarr;
+                            </a>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- Right: Recent Engineering Walkthroughs -->
+                <div class="lg:col-span-6">
+                    <div class="flex items-end justify-between gap-4 mb-5">
                         <div>
                             <span class="text-[11px] font-mono uppercase tracking-widest text-neon-400 block mb-1.5">ENGINEERING LAB NOTES</span>
                             <h2 class="text-2xl font-extrabold text-white tracking-tight">Recent Walkthroughs</h2>
@@ -393,40 +573,13 @@
                         @endforeach
                     </div>
                 </div>
-
-                <!-- Right: Blueprint & Mentorship Quick Paths -->
-                <div class="lg:col-span-5 space-y-5">
-                    <div class="glass-card rounded-2xl p-6 border border-emerald-500/25">
-                        <span class="text-[10px] font-mono uppercase tracking-widest text-neon-400 block mb-2">10-STEP DELIVERY BLUEPRINT</span>
-                        <h3 class="text-lg font-bold text-white mb-2">From Localhost to Hardened Production</h3>
-                        <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-4">
-                            Walk through our step-by-step sequence covering Dockerization, Linux hardening, Nginx TLS 1.3, GitHub Actions CI/CD, and Trivy security gates.
-                        </p>
-                        <a href="{{ route('blueprint.index') }}" class="text-xs font-mono font-bold text-neon-400 hover:text-neon-accent inline-flex items-center gap-1.5">
-                            <span>Explore the 10-Step Blueprint</span>
-                            <span>&rarr;</span>
-                        </a>
-                    </div>
-
-                    <div class="glass-card-highlight rounded-2xl p-6">
-                        <span class="text-[10px] font-mono uppercase tracking-widest text-neon-400 block mb-2">PRACTICAL TRAINING</span>
-                        <h3 class="text-lg font-bold text-white mb-2">Web Development &amp; DevOps Mentorship</h3>
-                        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed mb-4">
-                            Learn to build real software, leverage AI coding workflows, and deploy with confidence across Starter (4 wks), Professional (8 wks), and Premium (16 wks) paths.
-                        </p>
-                        <a href="{{ route('mentorship') }}" class="btn-emerald inline-flex items-center gap-1.5 text-obsidian-950 font-bold text-xs px-5 py-2.5 rounded-full">
-                            <span>Explore Mentorship Paths</span>
-                            <span>&rarr;</span>
-                        </a>
-                    </div>
-                </div>
             </div>
         </div>
     </section>
 
-    <!-- SECTION 05: CLEAN FINAL CTA STRIP -->
+    <!-- SECTION 06: CLEAN B2B CTA + SEPARATE MENTORSHIP ACADEMY STRIP -->
     <section class="py-16 sm:py-20 bg-obsidian-900">
-        <div class="w-full px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20">
+        <div class="w-full px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 space-y-6">
             <div class="glass-card rounded-3xl p-8 sm:p-12 border border-emerald-500/30 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
                 <div class="max-w-2xl">
                     <span class="text-[11px] font-mono uppercase tracking-widest text-neon-400 block mb-2">
@@ -436,11 +589,7 @@
                         Ready to deploy, secure, or build with C28?
                     </h2>
                     <p class="text-sm text-slate-300 leading-relaxed">
-                        @if($startingSprint)
-                            Fixed-scope deployment sprints start at <span class="font-mono text-neon-400 font-semibold">{{ $startingSprint->price_label }}</span>, with ongoing monthly retainers available for growing teams.
-                        @else
-                            Start with a fixed-scope sprint or ongoing monthly retainer—with 100% code and cloud account ownership.
-                        @endif
+                        Engagements are scoped to your infrastructure, codebase, and business stage — with transparent proposals and 100% repository and cloud ownership.
                     </p>
                 </div>
 
@@ -455,7 +604,7 @@
                         href="{{ route('contact') }}"
                         class="px-6 py-3.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-xs font-mono text-neon-400 font-bold transition"
                     >
-                        Scope Your Project
+                        Start a Conversation
                     </a>
                     <button
                         type="button"
@@ -465,6 +614,17 @@
                         {{ $settings['cta.primary_label'] ?? 'Book a Consultation' }} &rarr;
                     </button>
                 </div>
+            </div>
+
+            <!-- Separate Training / Academy Callout (Distinct from B2B Studio Services) -->
+            <div class="rounded-2xl px-6 py-4 bg-obsidian-950/75 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="text-xs text-slate-400">
+                    <span class="font-mono uppercase tracking-wider text-slate-300 mr-2">C28 Academy //</span>
+                    Looking to learn web development, AI-assisted coding, and DevOps fundamentals hands-on?
+                </div>
+                <a href="{{ route('mentorship') }}" class="text-xs font-mono text-neon-400 hover:text-neon-accent shrink-0">
+                    Explore Mentorship Paths &rarr;
+                </a>
             </div>
         </div>
     </section>

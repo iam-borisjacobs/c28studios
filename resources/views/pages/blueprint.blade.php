@@ -72,6 +72,41 @@
         </div>
     </section>
 
+    <!-- 6-STAGE C28 ENGINEERING WORKFLOW -->
+    @if(!empty($workflowStages))
+        <section id="how-we-work" class="py-16 sm:py-20 relative bg-obsidian-900 border-b border-emerald-500/15">
+            <div class="w-full px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20">
+                <div class="max-w-3xl mb-10">
+                    <span class="inline-block px-3.5 py-1 rounded-full text-xs font-mono uppercase tracking-widest text-neon-400 section-badge mb-3">
+                        HOW WE WORK
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-3">
+                        The 6-Stage C28 Engineering Workflow
+                    </h2>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Every engagement follows a repeatable six-stage delivery structure so you always know what happens next, what is being verified, and what you receive at handover.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    @foreach($workflowStages as $stage)
+                        <div class="glass-card rounded-2xl p-6 border border-emerald-500/20">
+                            <div class="flex items-center gap-3 mb-3">
+                                <span class="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-neon-400 font-mono text-xs font-bold">
+                                    {{ $stage['number'] }}
+                                </span>
+                                <h3 class="text-base font-bold text-white">{{ $stage['title'] }}</h3>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                {{ $stage['summary'] }}
+                            </p>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
     <!-- INTERACTIVE 10-STEP PRODUCTION BLUEPRINT -->
     @if(count($blueprintSteps) > 0)
         <section id="blueprint" class="py-16 sm:py-20 relative bg-obsidian-950">

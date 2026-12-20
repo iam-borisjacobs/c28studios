@@ -41,13 +41,15 @@ class LeadCaptureInquiryTest extends TestCase
             'status' => Inquiry::STATUS_NEW,
         ]);
 
-        // 2. JSON / Modal Fetch Submission -> 201 Created
+        // 2. JSON / Modal Fetch Submission (including optional Step 2 technical context) -> 201 Created
         $jsonResponse = $this->postJson(route('inquiries.store'), [
             'name' => 'Marcus Sterling — CTO',
             'email' => 'marcus@sterlingops.dev',
             'company' => 'Sterling FinTech',
             'service_interest' => 'DevSecOps Integration',
             'engagement_mode' => Inquiry::MODE_MONTHLY_RETAINER,
+            'repo_url' => 'https://github.com/sterlingops/platform',
+            'current_infrastructure' => 'AWS EC2 + cPanel staging',
             'message' => 'Looking for automated Trivy container image scanning and secret management across our staging and production pipelines.',
             'website_url' => '',
         ]);
@@ -56,6 +58,12 @@ class LeadCaptureInquiryTest extends TestCase
             ->assertJson([
                 'status' => 'logged',
             ]);
+
+        $this->assertDatabaseHas('inquiries', [
+            'email' => 'marcus@sterlingops.dev',
+            'repo_url' => 'https://github.com/sterlingops/platform',
+            'current_infrastructure' => 'AWS EC2 + cPanel staging',
+        ]);
 
         $this->assertSame(2, Inquiry::query()->unread()->count());
         $this->assertSame(2, Inquiry::query()->activePipeline()->count());

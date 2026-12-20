@@ -122,7 +122,6 @@
                     <a href="{{ route('projects.index') }}" class="{{ request()->routeIs('projects.*') ? 'text-neon-400 font-semibold' : 'hover:text-white' }} transition-colors"><span class="text-slate-600 mr-1.5">/</span>Projects</a>
                     <a href="{{ route('pricing.index') }}" class="{{ request()->routeIs('pricing.*') ? 'text-neon-400 font-semibold' : 'hover:text-white' }} transition-colors"><span class="text-slate-600 mr-1.5">/</span>Pricing</a>
                     <a href="{{ route('posts.index') }}" class="{{ request()->routeIs('posts.*') ? 'text-neon-400 font-semibold' : 'hover:text-white' }} transition-colors"><span class="text-slate-600 mr-1.5">/</span>Lab Notes</a>
-                    <a href="{{ route('mentorship') }}" class="{{ request()->routeIs('mentorship') ? 'text-neon-400 font-semibold' : 'hover:text-white' }} transition-colors"><span class="text-slate-600 mr-1.5">/</span>Mentorship</a>
                     <a href="{{ route('contact') }}" class="{{ request()->routeIs('contact') ? 'text-neon-400 font-semibold' : 'hover:text-white' }} transition-colors"><span class="text-slate-600 mr-1.5">/</span>Contact</a>
                 </nav>
 
@@ -165,8 +164,11 @@
             <a href="{{ route('projects.index') }}" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-2 {{ request()->routeIs('projects.*') ? 'text-neon-400 font-semibold' : 'hover:text-neon-accent' }}">/ Projects</a>
             <a href="{{ route('pricing.index') }}" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-2 {{ request()->routeIs('pricing.*') ? 'text-neon-400 font-semibold' : 'hover:text-neon-accent' }}">/ Pricing &amp; FAQ</a>
             <a href="{{ route('posts.index') }}" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-2 {{ request()->routeIs('posts.*') ? 'text-neon-400 font-semibold' : 'hover:text-neon-accent' }}">/ Lab Notes</a>
-            <a href="{{ route('mentorship') }}" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-2 {{ request()->routeIs('mentorship') ? 'text-neon-400 font-semibold' : 'hover:text-neon-accent' }}">/ Mentorship</a>
             <a href="{{ route('contact') }}" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-2 {{ request()->routeIs('contact') ? 'text-neon-400 font-semibold' : 'hover:text-neon-accent' }}">/ Contact</a>
+            <div class="pt-2 border-t border-white/10">
+                <div class="text-[10px] text-slate-500 uppercase tracking-widest mb-1">Training &amp; Academy</div>
+                <a href="{{ route('mentorship') }}" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-1.5 {{ request()->routeIs('mentorship') ? 'text-neon-400 font-semibold' : 'text-slate-400 hover:text-neon-accent' }}">/ Practical Web Dev Mentorship</a>
+            </div>
             <div class="pt-2 border-t border-white/10 sm:hidden">
                 <button
                     type="button"
@@ -221,21 +223,20 @@
                 <div>
                     <h4 class="text-xs font-mono uppercase tracking-wider text-white mb-4">Architecture</h4>
                     <ul class="space-y-2.5 text-xs text-slate-400">
-                        <li><a href="{{ route('blueprint.index') }}" class="hover:text-neon-400 transition">10-Step Blueprint</a></li>
+                        <li><a href="{{ route('blueprint.index') }}" class="hover:text-neon-400 transition">How We Work &amp; Blueprint</a></li>
                         <li><a href="{{ route('projects.index') }}" class="hover:text-neon-400 transition">Case Studies &amp; Lab</a></li>
                         <li><a href="{{ route('posts.index') }}" class="hover:text-neon-400 transition">Engineering Walkthroughs</a></li>
-                        <li><a href="{{ route('mentorship') }}" class="hover:text-neon-400 transition">Web Dev Mentorship</a></li>
                         <li><a href="{{ $githubUrl }}" target="_blank" rel="noopener" class="hover:text-neon-400 transition">GitHub Repository</a></li>
                     </ul>
                 </div>
 
                 <div>
-                    <h4 class="text-xs font-mono uppercase tracking-wider text-white mb-4">Control &amp; Scope</h4>
+                    <h4 class="text-xs font-mono uppercase tracking-wider text-white mb-4">Scope &amp; Academy</h4>
                     <ul class="space-y-2.5 text-xs text-slate-400">
                         <li><button type="button" onclick="window.c28OpenModal && window.c28OpenModal('Footer Consultation')" class="hover:text-neon-400 transition">Book a Consultation</button></li>
-                        <li><a href="{{ route('pricing.index') }}" class="hover:text-neon-400 transition">Sprint &amp; Retainer Tiers</a></li>
-                        <li><a href="{{ route('pricing.index') }}#faq" class="hover:text-neon-400 transition">Founder &amp; Technical FAQ</a></li>
+                        <li><a href="{{ route('pricing.index') }}" class="hover:text-neon-400 transition">Pricing &amp; Technical FAQ</a></li>
                         <li><a href="{{ route('contact') }}" class="hover:text-neon-400 transition">Scope Your Project</a></li>
+                        <li class="pt-1.5 border-t border-white/10"><a href="{{ route('mentorship') }}" class="text-slate-300 hover:text-neon-400 transition">Academy: Web Dev Mentorship</a></li>
                     </ul>
                 </div>
             </div>
@@ -290,9 +291,9 @@
                     &times;
                 </button>
             </div>
-            <h3 id="consultationModalTitle" class="text-xl sm:text-2xl font-extrabold text-white mb-1.5">Scope Your Project With C28</h3>
+            <h3 id="consultationModalTitle" class="text-xl sm:text-2xl font-extrabold text-white mb-1.5">Start a Conversation With C28</h3>
             <p class="text-xs sm:text-sm text-slate-300 mb-4 sm:mb-6 leading-relaxed">
-                Tell us which service you need and where your project stands today. You'll work directly with our engineering studio.
+                Share the basics below — we can walk through technical details together during your consultation.
             </p>
 
             <form id="modalForm" method="POST" action="{{ route('inquiries.store', [], false) }}" onsubmit="window.c28SubmitModal && window.c28SubmitModal(event)" class="space-y-3 sm:space-y-4">
@@ -306,14 +307,15 @@
 
                 <div id="modalErrors" class="hidden p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-200 space-y-1" role="alert"></div>
 
+                <!-- Step 1: Simple Core Inquiry Fields -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-[11px] sm:text-xs font-mono uppercase text-slate-300 mb-1" for="modalNameInput">Your Name &amp; Role *</label>
-                        <input id="modalNameInput" name="name" type="text" required placeholder="e.g. Alex Rivera — SaaS Founder" class="w-full px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-obsidian-950 border border-emerald-500/25 text-xs sm:text-sm text-white focus:outline-none focus:border-neon-400">
+                        <label class="block text-[11px] sm:text-xs font-mono uppercase text-slate-300 mb-1" for="modalNameInput">Your Name *</label>
+                        <input id="modalNameInput" name="name" type="text" required placeholder="e.g. Alex Rivera" class="w-full px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-obsidian-950 border border-emerald-500/25 text-xs sm:text-sm text-white focus:outline-none focus:border-neon-400">
                     </div>
                     <div>
-                        <label class="block text-[11px] sm:text-xs font-mono uppercase text-slate-300 mb-1" for="modalEmailInput">Work Email *</label>
-                        <input id="modalEmailInput" name="email" type="email" required placeholder="founder@company.com" class="w-full px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-obsidian-950 border border-emerald-500/25 text-xs sm:text-sm text-white focus:outline-none focus:border-neon-400">
+                        <label class="block text-[11px] sm:text-xs font-mono uppercase text-slate-300 mb-1" for="modalEmailInput">Email *</label>
+                        <input id="modalEmailInput" name="email" type="email" required placeholder="you@company.com" class="w-full px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-obsidian-950 border border-emerald-500/25 text-xs sm:text-sm text-white focus:outline-none focus:border-neon-400">
                     </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -322,30 +324,57 @@
                         <input id="modalCompanyInput" name="company" type="text" placeholder="Optional" class="w-full px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-obsidian-950 border border-emerald-500/25 text-xs sm:text-sm text-white focus:outline-none focus:border-neon-400">
                     </div>
                     <div>
-                        <label class="block text-[11px] sm:text-xs font-mono uppercase text-slate-300 mb-1" for="modalEngagementMode">Engagement Mode</label>
-                        <select id="modalEngagementMode" name="engagement_mode" class="c28-select w-full px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-obsidian-950 border border-emerald-500/25 text-xs sm:text-sm text-white focus:outline-none focus:border-neon-400">
-                            <option value="sprint_fixed" data-subtitle="Defined deliverables &amp; milestone timeline">Fixed-Scope Sprint</option>
-                            <option value="monthly_retainer" data-subtitle="Ongoing DevOps, security &amp; feature velocity">Monthly Retainer</option>
-                            <option value="architecture_review" data-subtitle="Repository, server &amp; pipeline audit">Architecture Review</option>
+                        <label class="block text-[11px] sm:text-xs font-mono uppercase text-slate-300 mb-1" for="modalServiceSelect">What do you need help with? *</label>
+                        <select id="modalServiceSelect" name="service_interest" class="c28-select w-full px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-obsidian-950 border border-emerald-500/25 text-xs sm:text-sm text-white focus:outline-none focus:border-neon-400">
+                            <option value="DevOps & Cloud Engineering" data-subtitle="CI/CD, Docker, Linux &amp; Cloud Deployment">DevOps &amp; Cloud Engineering</option>
+                            <option value="DevSecOps Integration" data-subtitle="Pipeline Security, Secrets &amp; Image Scanning">DevSecOps &amp; Deployment Security</option>
+                            <option value="Software Development" data-subtitle="SaaS, Web Apps, APIs &amp; Dashboards">Software / SaaS Development</option>
+                            <option value="Website Development" data-subtitle="Business Websites, Redesigns &amp; Technical SEO">Website Development</option>
+                            <option value="General Scoping Consultation" data-subtitle="Not sure yet — help me figure out the right setup">Not sure yet — help me scope</option>
+                            <option value="Mentorship Programme" data-subtitle="Starter, Professional &amp; Premium Training">Practical Web Dev Mentorship</option>
                         </select>
                     </div>
                 </div>
                 <div>
-                    <label class="block text-[11px] sm:text-xs font-mono uppercase text-slate-300 mb-1" for="modalServiceSelect">Primary Engineering Need *</label>
-                    <select id="modalServiceSelect" name="service_interest" class="c28-select w-full px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-obsidian-950 border border-emerald-500/25 text-xs sm:text-sm text-white focus:outline-none focus:border-neon-400">
-                        <option value="DevOps & Cloud Engineering" data-subtitle="CI/CD, Docker, Linux &amp; Cloud Setup">01 • DevOps &amp; Cloud Engineering</option>
-                        <option value="DevSecOps Integration" data-subtitle="Trivy Scanning, Secrets &amp; Security Gates">02 • DevSecOps Integration</option>
-                        <option value="Software Development" data-subtitle="SaaS, Web Apps, APIs &amp; Dashboards">03 • Software Development</option>
-                        <option value="Website Development" data-subtitle="Landing Pages, Business Sites &amp; Technical SEO">04 • Website Development</option>
-                        <option value="Mentorship Programme" data-subtitle="Starter, Professional &amp; Premium Training Paths">05 • Practical Web Dev Mentorship</option>
-                    </select>
+                    <label class="block text-[11px] sm:text-xs font-mono uppercase text-slate-300 mb-1" for="modalNotes">Brief description of the problem *</label>
+                    <textarea id="modalNotes" name="message" rows="3" required placeholder="e.g. Our app works locally, and we need help deploying it reliably with HTTPS and automated updates..." class="w-full px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-obsidian-950 border border-emerald-500/25 text-xs sm:text-sm text-white focus:outline-none focus:border-neon-400"></textarea>
                 </div>
-                <div>
-                    <label class="block text-[11px] sm:text-xs font-mono uppercase text-slate-300 mb-1" for="modalNotes">Repository or Architecture Context *</label>
-                    <textarea id="modalNotes" name="message" rows="3" required placeholder="Briefly describe your application, current deployment process, or timeline..." class="w-full px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-obsidian-950 border border-emerald-500/25 text-xs sm:text-sm text-white focus:outline-none focus:border-neon-400"></textarea>
+
+                <!-- Step 2: Optional Technical Details Drawer -->
+                <div class="pt-1">
+                    <button
+                        type="button"
+                        onclick="window.c28ToggleOptionalFields && window.c28ToggleOptionalFields('modalOptionalFields', this)"
+                        aria-expanded="false"
+                        aria-controls="modalOptionalFields"
+                        class="text-[11px] font-mono text-neon-400 hover:text-neon-accent transition inline-flex items-center gap-1.5"
+                    >
+                        <span>+ Add technical details (optional)</span>
+                    </button>
+                    <div id="modalOptionalFields" class="hidden mt-3 p-3.5 rounded-xl bg-obsidian-950/70 border border-emerald-500/20 space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1" for="modalRepoUrlInput">Repository URL</label>
+                                <input id="modalRepoUrlInput" name="repo_url" type="text" placeholder="Optional (GitHub / GitLab)" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-emerald-500/20 text-xs text-white focus:outline-none focus:border-neon-400">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1" for="modalInfraInput">Current Infrastructure</label>
+                                <input id="modalInfraInput" name="current_infrastructure" type="text" placeholder="e.g. cPanel, AWS, VPS, or none yet" class="w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-emerald-500/20 text-xs text-white focus:outline-none focus:border-neon-400">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1" for="modalEngagementMode">Preferred Engagement Model</label>
+                            <select id="modalEngagementMode" name="engagement_mode" class="c28-select w-full px-3 py-2 rounded-lg bg-obsidian-950 border border-emerald-500/20 text-xs text-white focus:outline-none focus:border-neon-400">
+                                <option value="architecture_review" data-subtitle="Start with a discovery &amp; scoping conversation">Discovery &amp; Architecture Review</option>
+                                <option value="sprint_fixed" data-subtitle="Defined deliverables &amp; milestone timeline">Fixed-Scope Sprint</option>
+                                <option value="monthly_retainer" data-subtitle="Ongoing DevOps, security &amp; feature support">Monthly Retainer</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
+
                 <button id="modalSubmitBtn" type="submit" class="btn-emerald w-full py-3 sm:py-3.5 rounded-full text-obsidian-950 font-bold text-xs sm:text-sm">
-                    Send Engineering Request
+                    Send Inquiry &rarr;
                 </button>
             </form>
 

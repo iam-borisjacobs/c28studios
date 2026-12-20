@@ -111,6 +111,16 @@ class InquiryResource extends Resource
                             ->maxLength(80)
                             ->disabledOn('edit'),
 
+                        Forms\Components\TextInput::make('repo_url')
+                            ->label('Repository URL (Optional)')
+                            ->maxLength(255)
+                            ->disabledOn('edit'),
+
+                        Forms\Components\TextInput::make('current_infrastructure')
+                            ->label('Current Infrastructure (Optional)')
+                            ->maxLength(255)
+                            ->disabledOn('edit'),
+
                         Forms\Components\Textarea::make('message')
                             ->label('Repository, Infrastructure & Project Context')
                             ->rows(5)

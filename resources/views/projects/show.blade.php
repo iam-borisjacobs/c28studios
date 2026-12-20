@@ -83,7 +83,15 @@
             <!-- 02: Technical Header & Work Classification -->
             <div class="glass-card-highlight rounded-3xl p-8 sm:p-10 border border-neon-400/35">
                 <div class="flex flex-wrap items-center gap-3 mb-5">
-                    <span class="text-xs font-mono font-bold uppercase tracking-wider px-3.5 py-1 rounded-full {{ $project->isClientProduction() ? 'bg-emerald-500/25 text-neon-400 border border-emerald-500/40' : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' }}">
+                    @php
+                        $badgeStyle = match ($project->work_type) {
+                            'client_production' => 'bg-emerald-500/25 text-neon-400 border border-emerald-500/40',
+                            'engineering_project' => 'bg-indigo-500/20 text-indigo-300 border border-indigo-400/35',
+                            'technical_research' => 'bg-amber-500/15 text-amber-300 border border-amber-400/35',
+                            default => 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40',
+                        };
+                    @endphp
+                    <span class="text-xs font-mono font-bold uppercase tracking-wider px-3.5 py-1 rounded-full {{ $badgeStyle }}">
                         {{ $project->workTypeLabel() }}
                     </span>
 
@@ -137,9 +145,17 @@
                 </div>
             </div>
 
-            <!-- 03: Outcome Metrics Grid -->
+            <!-- 03: Outcome Metrics & Transparent Verification Conditions -->
             @if(is_array($project->outcome_metrics) && count($project->outcome_metrics) > 0)
-                <x-blocks.metric_callout_grid :data="['heading' => 'VERIFIED ARCHITECTURE OUTCOMES', 'metrics' => $project->outcome_metrics]" />
+                <div class="space-y-4">
+                    <x-blocks.metric_callout_grid :data="['heading' => 'MEASURED OUTCOMES', 'metrics' => $project->outcome_metrics]" />
+                    @if(filled($project->verification_context))
+                        <div class="glass-card rounded-2xl px-6 py-4 border border-white/15 flex items-start gap-3 text-xs font-mono text-slate-300">
+                            <span class="text-neon-400 font-bold shrink-0">VERIFICATION //</span>
+                            <span class="leading-relaxed">{{ $project->verification_context }}</span>
+                        </div>
+                    @endif
+                </div>
             @endif
 
             <!-- 04: Problem vs. C28 Solution Specification -->
@@ -150,6 +166,18 @@
                 'solution_heading' => 'C28 Engineered Architecture',
                 'solution' => $project->solution_summary,
             ]" />
+
+            <!-- 04B: Implementation Challenges Encountered -->
+            @if(filled($project->challenges_summary))
+                <div class="glass-card rounded-3xl p-7 sm:p-8 border border-amber-400/25">
+                    <div class="text-xs font-mono uppercase tracking-widest text-amber-300 mb-2">
+                        // IMPLEMENTATION CHALLENGES &amp; CONSTRAINTS OVERCOME
+                    </div>
+                    <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                        {{ $project->challenges_summary }}
+                    </p>
+                </div>
+            @endif
 
             <!-- 05: Dynamic Visual Builder Blocks -->
             @if(is_array($project->builder_blocks) && count($project->builder_blocks) > 0)

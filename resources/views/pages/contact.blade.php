@@ -133,67 +133,96 @@
                                 <input type="text" id="consultation_website_url" name="website_url" tabindex="-1" autocomplete="off" value="">
                             </div>
 
+                            <!-- Step 1: Simple Core Inquiry Fields -->
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label for="inquiry_name" class="block text-xs font-mono uppercase text-slate-300 mb-1.5">Your Name &amp; Role *</label>
-                                    <input id="inquiry_name" name="name" type="text" required value="{{ old('name') }}" placeholder="e.g. Alex Rivera — SaaS Founder" class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-emerald-500/25 text-sm text-white focus:outline-none focus:border-neon-400">
+                                    <label for="inquiry_name" class="block text-xs font-mono uppercase text-slate-300 mb-1.5">Your Name *</label>
+                                    <input id="inquiry_name" name="name" type="text" required value="{{ old('name') }}" placeholder="e.g. Alex Rivera" class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-emerald-500/25 text-sm text-white focus:outline-none focus:border-neon-400">
                                 </div>
                                 <div>
-                                    <label for="inquiry_email" class="block text-xs font-mono uppercase text-slate-300 mb-1.5">Work Email *</label>
-                                    <input id="inquiry_email" name="email" type="email" required value="{{ old('email') }}" placeholder="founder@company.com" class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-emerald-500/25 text-sm text-white focus:outline-none focus:border-neon-400">
+                                    <label for="inquiry_email" class="block text-xs font-mono uppercase text-slate-300 mb-1.5">Email *</label>
+                                    <input id="inquiry_email" name="email" type="email" required value="{{ old('email') }}" placeholder="you@company.com" class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-emerald-500/25 text-sm text-white focus:outline-none focus:border-neon-400">
                                 </div>
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label for="inquiry_company" class="block text-xs font-mono uppercase text-slate-300 mb-1.5">Company / Project Name</label>
-                                    <input id="inquiry_company" name="company" type="text" value="{{ old('company') }}" placeholder="Acme Cloud Inc." class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-emerald-500/25 text-sm text-white focus:outline-none focus:border-neon-400">
+                                    <label for="inquiry_company" class="block text-xs font-mono uppercase text-slate-300 mb-1.5">Company / Project</label>
+                                    <input id="inquiry_company" name="company" type="text" value="{{ old('company') }}" placeholder="Optional" class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-emerald-500/25 text-sm text-white focus:outline-none focus:border-neon-400">
                                 </div>
                                 <div>
-                                    <label for="inquiry_service_interest" class="block text-xs font-mono uppercase text-slate-300 mb-1.5">Primary Engineering Service *</label>
+                                    <label for="inquiry_service_interest" class="block text-xs font-mono uppercase text-slate-300 mb-1.5">What do you need help with? *</label>
                                     <select id="inquiry_service_interest" name="service_interest" required class="c28-select w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-emerald-500/25 text-sm text-white focus:outline-none focus:border-neon-400">
-                                        <option value="DevOps & Cloud Engineering" data-subtitle="CI/CD, Docker, Linux &amp; Cloud Setup" @selected(old('service_interest') === 'DevOps & Cloud Engineering')>01 • DevOps &amp; Cloud Engineering</option>
-                                        <option value="DevSecOps Integration" data-subtitle="Trivy Scanning, Secrets &amp; Security Gates" @selected(old('service_interest') === 'DevSecOps Integration')>02 • DevSecOps Integration</option>
-                                        <option value="Software Development" data-subtitle="SaaS, Web Apps, APIs &amp; Dashboards" @selected(old('service_interest') === 'Software Development')>03 • Software Development</option>
-                                        <option value="Website Development" data-subtitle="Landing Pages, Business Sites &amp; Technical SEO" @selected(old('service_interest') === 'Website Development')>04 • Website Development</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                <div>
-                                    <label for="inquiry_engagement_mode" class="block text-xs font-mono uppercase text-slate-300 mb-1.5">Engagement Model</label>
-                                    <select id="inquiry_engagement_mode" name="engagement_mode" class="c28-select w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-emerald-500/25 text-sm text-white focus:outline-none focus:border-neon-400">
-                                        <option value="sprint_fixed" data-subtitle="Defined deliverables &amp; milestone timeline" @selected(old('engagement_mode', 'sprint_fixed') === 'sprint_fixed')>Fixed-Scope Sprint</option>
-                                        <option value="monthly_retainer" data-subtitle="Ongoing DevOps, security &amp; feature velocity" @selected(old('engagement_mode') === 'monthly_retainer')>Monthly Retainer</option>
-                                        <option value="architecture_review" data-subtitle="Repository, server &amp; pipeline audit" @selected(old('engagement_mode') === 'architecture_review')>Architecture Review</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label for="inquiry_budget_range" class="block text-xs font-mono uppercase text-slate-300 mb-1.5">Target Budget</label>
-                                    <select id="inquiry_budget_range" name="budget_range" class="c28-select w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-emerald-500/25 text-sm text-white focus:outline-none focus:border-neon-400">
-                                        <option value="$1,200 – $2,500" data-subtitle="Launch / Pipeline Sprint">$1,200 – $2,500</option>
-                                        <option value="$2,500 – $5,000" data-subtitle="Full Stack / Cloud Overhaul">$2,500 – $5,000</option>
-                                        <option value="Monthly Retainer ($750 – $3,200/mo)" data-subtitle="Dedicated Monthly Retainer">$750 – $3,200 / mo</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label for="inquiry_timeline" class="block text-xs font-mono uppercase text-slate-300 mb-1.5">Target Timeline</label>
-                                    <select id="inquiry_timeline" name="timeline" class="c28-select w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-emerald-500/25 text-sm text-white focus:outline-none focus:border-neon-400">
-                                        <option value="Immediate (Within 1–2 Weeks)" data-subtitle="Ready to kick off right away">Immediate (1–2 Weeks)</option>
-                                        <option value="This Month" data-subtitle="Starting within 2–4 weeks">This Month</option>
-                                        <option value="Planning / Next Quarter" data-subtitle="Scoping ahead for upcoming roadmap">Planning / Next Quarter</option>
+                                        <option value="DevOps & Cloud Engineering" data-subtitle="CI/CD, Docker, Linux &amp; Cloud Setup" @selected(old('service_interest') === 'DevOps & Cloud Engineering')>DevOps &amp; Cloud Engineering</option>
+                                        <option value="DevSecOps Integration" data-subtitle="Pipeline Security, Secrets &amp; Image Scanning" @selected(old('service_interest') === 'DevSecOps Integration')>DevSecOps &amp; Deployment Security</option>
+                                        <option value="Software Development" data-subtitle="SaaS, Web Apps, APIs &amp; Dashboards" @selected(old('service_interest') === 'Software Development')>Software / SaaS Development</option>
+                                        <option value="Website Development" data-subtitle="Business Websites, Redesigns &amp; Technical SEO" @selected(old('service_interest') === 'Website Development')>Website Development</option>
+                                        <option value="General Scoping Consultation" data-subtitle="Not sure yet — help me figure out the right setup" @selected(old('service_interest') === 'General Scoping Consultation')>Not sure yet — help me scope</option>
                                     </select>
                                 </div>
                             </div>
 
                             <div>
-                                <label for="inquiry_message" class="block text-xs font-mono uppercase text-slate-300 mb-1.5">Repository, Infrastructure &amp; Project Context *</label>
-                                <textarea id="inquiry_message" name="message" rows="4" required placeholder="Describe your current application stack, deployment pain points, or what you want to build and deploy with C28..." class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-emerald-500/25 text-sm text-white focus:outline-none focus:border-neon-400">{{ old('message') }}</textarea>
+                                <label for="inquiry_message" class="block text-xs font-mono uppercase text-slate-300 mb-1.5">Brief Description of the Problem *</label>
+                                <textarea id="inquiry_message" name="message" rows="4" required placeholder="e.g. Our app works locally and we need help deploying it reliably with HTTPS and automated updates..." class="w-full px-4 py-2.5 rounded-xl bg-obsidian-950 border border-emerald-500/25 text-sm text-white focus:outline-none focus:border-neon-400">{{ old('message') }}</textarea>
+                            </div>
+
+                            <!-- Step 2: Optional Technical Details -->
+                            <div class="pt-1">
+                                <button
+                                    type="button"
+                                    onclick="window.c28ToggleOptionalFields && window.c28ToggleOptionalFields('contactOptionalFields', this)"
+                                    aria-expanded="false"
+                                    aria-controls="contactOptionalFields"
+                                    class="text-xs font-mono text-neon-400 hover:text-neon-accent transition inline-flex items-center gap-1.5"
+                                >
+                                    <span>+ Add technical details (optional — repository, infrastructure, timeline)</span>
+                                </button>
+
+                                <div id="contactOptionalFields" class="hidden mt-4 p-4 sm:p-5 rounded-2xl bg-obsidian-950/70 border border-emerald-500/20 space-y-4">
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        <div>
+                                            <label for="inquiry_repo_url" class="block text-[11px] font-mono uppercase text-slate-400 mb-1.5">Repository URL</label>
+                                            <input id="inquiry_repo_url" name="repo_url" type="text" value="{{ old('repo_url') }}" placeholder="Optional (GitHub / GitLab)" class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-emerald-500/20 text-xs sm:text-sm text-white focus:outline-none focus:border-neon-400">
+                                        </div>
+                                        <div>
+                                            <label for="inquiry_current_infrastructure" class="block text-[11px] font-mono uppercase text-slate-400 mb-1.5">Current Infrastructure</label>
+                                            <input id="inquiry_current_infrastructure" name="current_infrastructure" type="text" value="{{ old('current_infrastructure') }}" placeholder="e.g. cPanel, AWS EC2, DigitalOcean, or none yet" class="w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-emerald-500/20 text-xs sm:text-sm text-white focus:outline-none focus:border-neon-400">
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                        <div>
+                                            <label for="inquiry_engagement_mode" class="block text-[11px] font-mono uppercase text-slate-400 mb-1.5">Engagement Model</label>
+                                            <select id="inquiry_engagement_mode" name="engagement_mode" class="c28-select w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-emerald-500/20 text-xs text-white focus:outline-none focus:border-neon-400">
+                                                <option value="architecture_review" data-subtitle="Start with a discovery conversation" @selected(old('engagement_mode', 'architecture_review') === 'architecture_review')>Discovery Review</option>
+                                                <option value="sprint_fixed" data-subtitle="Defined deliverables &amp; milestone timeline" @selected(old('engagement_mode') === 'sprint_fixed')>Fixed-Scope Sprint</option>
+                                                <option value="monthly_retainer" data-subtitle="Ongoing DevOps, security &amp; feature velocity" @selected(old('engagement_mode') === 'monthly_retainer')>Monthly Retainer</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label for="inquiry_budget_range" class="block text-[11px] font-mono uppercase text-slate-400 mb-1.5">Budget Range</label>
+                                            <select id="inquiry_budget_range" name="budget_range" class="c28-select w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-emerald-500/20 text-xs text-white focus:outline-none focus:border-neon-400">
+                                                <option value="" data-subtitle="We can scope pricing together">Not decided yet</option>
+                                                <option value="$1,200 – $2,500" data-subtitle="Launch / Pipeline Sprint">$1,200 – $2,500</option>
+                                                <option value="$2,500 – $5,000" data-subtitle="Full Stack / Cloud Overhaul">$2,500 – $5,000</option>
+                                                <option value="Monthly Retainer ($750 – $3,200/mo)" data-subtitle="Dedicated Monthly Retainer">$750 – $3,200 / mo</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label for="inquiry_timeline" class="block text-[11px] font-mono uppercase text-slate-400 mb-1.5">Target Timeline</label>
+                                            <select id="inquiry_timeline" name="timeline" class="c28-select w-full px-3.5 py-2 rounded-xl bg-obsidian-950 border border-emerald-500/20 text-xs text-white focus:outline-none focus:border-neon-400">
+                                                <option value="Immediate (Within 1–2 Weeks)" data-subtitle="Ready to kick off right away">Immediate (1–2 Weeks)</option>
+                                                <option value="This Month" data-subtitle="Starting within 2–4 weeks">This Month</option>
+                                                <option value="Planning / Next Quarter" data-subtitle="Scoping ahead for upcoming roadmap">Planning / Next Quarter</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
                             <button type="submit" class="btn-emerald w-full py-3.5 rounded-full text-obsidian-950 font-bold text-sm">
-                                Submit Engineering Scope Request &rarr;
+                                Send Inquiry &rarr;
                             </button>
                         </form>
                     </div>

@@ -3,10 +3,24 @@
 @php
     $brandName = $settings['brand.name'] ?? 'C28 — Software & Cloud Engineering';
     $pageUrl = route('projects.index');
-    $pageTitle = 'Projects & Lab Demonstrations | ' . $brandName;
-    $pageDescription = 'Inspect C28\'s documented Production Client Work and transparent C28 Lab Demonstrations, complete with architecture steps, real configs, and verifiable outcomes.';
-    $clientCount = $projects->filter(fn ($p) => $p->isClientProduction())->count();
-    $labCount = $projects->filter(fn ($p) => $p->isLabDemonstration())->count();
+    $pageTitle = 'Case Studies, Engineering Projects & Lab Demonstrations | ' . $brandName;
+    $pageDescription = 'Transparent technical dossiers clearly labeled as Client Case Studies, Engineering Projects, Lab Demonstrations, or Technical Research.';
+
+    $counts = [
+        'client_production' => $projects->filter(fn ($p) => $p->isClientProduction())->count(),
+        'engineering_project' => $projects->filter(fn ($p) => $p->isEngineeringProject())->count(),
+        'lab_demonstration' => $projects->filter(fn ($p) => $p->isLabDemonstration())->count(),
+        'technical_research' => $projects->filter(fn ($p) => $p->isTechnicalResearch())->count(),
+    ];
+
+    $workTypeBadgeClass = static function (string $workType): string {
+        return match ($workType) {
+            'client_production' => 'bg-emerald-500/20 text-neon-400 border border-emerald-500/40',
+            'engineering_project' => 'bg-indigo-500/20 text-indigo-300 border border-indigo-400/35',
+            'technical_research' => 'bg-amber-500/15 text-amber-300 border border-amber-400/35',
+            default => 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30',
+        };
+    };
 
     $breadcrumbSchema = [
         '@context' => 'https://schema.org',
@@ -42,18 +56,18 @@
 
                 <div class="max-w-3xl">
                     <div class="inline-flex items-center gap-2 px-3 py-1 border border-white/20 bg-[#181818]/90 text-[11px] font-mono text-slate-300 tracking-wide w-fit mb-5">
-                        <span>TECHNICAL EVIDENCE &amp; ARCHITECTURE DOSSIERS</span>
+                        <span>TRANSPARENT TECHNICAL EVIDENCE</span>
                         <span class="inline-block w-1.5 h-3 bg-neon-accent/90" aria-hidden="true"></span>
                     </div>
                     <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-[-0.028em] leading-[1.1] mb-4">
-                        Production Client Systems &amp; C28 Lab Demonstrations
+                        Client Case Studies, Engineering Projects &amp; Lab Demonstrations
                     </h1>
                     <p class="text-sm sm:text-base text-slate-300 leading-relaxed mb-7">
-                        Every dossier explicitly distinguishes between production client delivery and transparent C28 engineering lab demonstrations — zero fabricated logos or inflated metrics.
+                        Every dossier explicitly discloses whether it was delivered for a paying client, built as a studio engineering project, or simulated in our DevOps lab — with measurable verification conditions.
                     </p>
 
-                    <!-- Work Type Filter Pills -->
-                    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter projects by work type">
+                    <!-- 4-Type Work Classification Filter Pills -->
+                    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter projects by classification">
                         <button
                             type="button"
                             onclick="window.c28FilterProjects && window.c28FilterProjects('all')"
@@ -62,22 +76,16 @@
                         >
                             All ({{ $projects->count() }})
                         </button>
-                        <button
-                            type="button"
-                            onclick="window.c28FilterProjects && window.c28FilterProjects('client_production')"
-                            data-project-filter="client_production"
-                            class="px-4 py-2 rounded-full text-xs font-mono text-slate-300 bg-obsidian-950/90 border border-white/15 hover:border-neon-400/50 transition"
-                        >
-                            Production Client Work ({{ $clientCount }})
-                        </button>
-                        <button
-                            type="button"
-                            onclick="window.c28FilterProjects && window.c28FilterProjects('lab_demonstration')"
-                            data-project-filter="lab_demonstration"
-                            class="px-4 py-2 rounded-full text-xs font-mono text-slate-300 bg-obsidian-950/90 border border-white/15 hover:border-cyan-400/50 transition"
-                        >
-                            C28 Lab Demonstration ({{ $labCount }})
-                        </button>
+                        @foreach(\App\Models\Project::WORK_TYPES as $typeKey => $typeLabel)
+                            <button
+                                type="button"
+                                onclick="window.c28FilterProjects && window.c28FilterProjects(@js($typeKey))"
+                                data-project-filter="{{ $typeKey }}"
+                                class="px-4 py-2 rounded-full text-xs font-mono text-slate-300 bg-obsidian-950/90 border border-white/15 hover:border-neon-400/50 transition"
+                            >
+                                {{ $typeLabel }} ({{ $counts[$typeKey] ?? 0 }})
+                            </button>
+                        @endforeach
                     </div>
                 </div>
             </div>
@@ -97,7 +105,7 @@
                         >
                             <div>
                                 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                                    <span class="text-[11px] font-mono font-bold uppercase tracking-wider px-3 py-1 rounded-full {{ $project->isClientProduction() ? 'bg-emerald-500/20 text-neon-400 border border-emerald-500/40' : 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30' }}">
+                                    <span class="text-[11px] font-mono font-bold uppercase tracking-wider px-3 py-1 rounded-full {{ $workTypeBadgeClass($project->work_type) }}">
                                         {{ $project->workTypeLabel() }}
                                     </span>
                                     @if($project->service)
@@ -123,6 +131,12 @@
                                         {{ $project->solution_summary }}
                                     </div>
                                 </div>
+
+                                @if(filled($project->verification_context))
+                                    <div class="p-3 rounded-xl bg-obsidian-950/90 border border-white/10 text-[11px] font-mono text-slate-400 leading-relaxed mb-4">
+                                        <span class="text-slate-300 font-semibold">Conditions:</span> {{ $project->verification_context }}
+                                    </div>
+                                @endif
 
                                 @if(is_array($project->outcome_metrics) && count($project->outcome_metrics) > 0)
                                     <div class="grid grid-cols-3 gap-2 py-3 border-y border-emerald-500/15 text-center mb-4">
@@ -163,4 +177,36 @@
             @endif
         </div>
     </section>
+
+    <!-- VERIFIED CLIENT TESTIMONIALS (ONLY RENDERED WHEN REAL VERIFIED QUOTES EXIST) -->
+    @if(isset($testimonials) && $testimonials->isNotEmpty())
+        <section class="py-16 bg-obsidian-950/60 border-t border-emerald-500/15">
+            <div class="w-full px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20">
+                <div class="max-w-2xl mb-10">
+                    <span class="inline-block px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-widest text-neon-400 section-badge mb-3">
+                        VERIFIED CLIENT FEEDBACK
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                        Client Testimonials
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    @foreach($testimonials as $testimonial)
+                        <blockquote class="glass-card rounded-2xl p-6 flex flex-col justify-between border border-emerald-500/25">
+                            <p class="text-sm text-slate-200 leading-relaxed italic mb-5">
+                                "{{ $testimonial->quote }}"
+                            </p>
+                            <footer class="pt-4 border-t border-emerald-500/15">
+                                <div class="text-sm font-bold text-white">{{ $testimonial->author_name }}</div>
+                                <div class="text-xs font-mono text-neon-400">
+                                    {{ trim(implode(' · ', array_filter([$testimonial->author_role, $testimonial->company]))) }}
+                                </div>
+                            </footer>
+                        </blockquote>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
 @endsection

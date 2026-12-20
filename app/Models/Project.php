@@ -6,17 +6,22 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Project extends Model
 {
     use HasFactory;
 
     public const WORK_TYPE_CLIENT_PRODUCTION = 'client_production';
+    public const WORK_TYPE_ENGINEERING_PROJECT = 'engineering_project';
     public const WORK_TYPE_LAB_DEMONSTRATION = 'lab_demonstration';
+    public const WORK_TYPE_TECHNICAL_RESEARCH = 'technical_research';
 
     public const WORK_TYPES = [
-        self::WORK_TYPE_CLIENT_PRODUCTION => 'Production Client Work',
-        self::WORK_TYPE_LAB_DEMONSTRATION => 'C28 Lab Demonstration',
+        self::WORK_TYPE_CLIENT_PRODUCTION => 'Client Case Study',
+        self::WORK_TYPE_ENGINEERING_PROJECT => 'Engineering Project',
+        self::WORK_TYPE_LAB_DEMONSTRATION => 'Lab Demonstration',
+        self::WORK_TYPE_TECHNICAL_RESEARCH => 'Technical Research',
     ];
 
     protected $fillable = [
@@ -27,6 +32,8 @@ class Project extends Model
         'client_or_context',
         'problem_summary',
         'solution_summary',
+        'challenges_summary',
+        'verification_context',
         'outcome_metrics',
         'tech_stack',
         'architecture_steps',
@@ -62,14 +69,29 @@ class Project extends Model
         return $this->belongsTo(Service::class);
     }
 
+    public function testimonials(): HasMany
+    {
+        return $this->hasMany(Testimonial::class);
+    }
+
     public function isClientProduction(): bool
     {
         return $this->work_type === self::WORK_TYPE_CLIENT_PRODUCTION;
     }
 
+    public function isEngineeringProject(): bool
+    {
+        return $this->work_type === self::WORK_TYPE_ENGINEERING_PROJECT;
+    }
+
     public function isLabDemonstration(): bool
     {
         return $this->work_type === self::WORK_TYPE_LAB_DEMONSTRATION;
+    }
+
+    public function isTechnicalResearch(): bool
+    {
+        return $this->work_type === self::WORK_TYPE_TECHNICAL_RESEARCH;
     }
 
     public function workTypeLabel(): string

@@ -25,7 +25,9 @@ class Post extends Model
     ];
 
     public const WORK_TYPE_CLIENT_PRODUCTION = Project::WORK_TYPE_CLIENT_PRODUCTION;
+    public const WORK_TYPE_ENGINEERING_PROJECT = Project::WORK_TYPE_ENGINEERING_PROJECT;
     public const WORK_TYPE_LAB_DEMONSTRATION = Project::WORK_TYPE_LAB_DEMONSTRATION;
+    public const WORK_TYPE_TECHNICAL_RESEARCH = Project::WORK_TYPE_TECHNICAL_RESEARCH;
 
     public const WORK_TYPES = Project::WORK_TYPES;
 

@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Post;
-use App\Models\PricingTier;
 use App\Models\Project;
 use App\Models\Service;
 use App\Models\SiteSetting;
+use App\Models\Testimonial;
 use Illuminate\Contracts\View\View;
 
 class HomeController extends Controller
@@ -41,15 +41,17 @@ class HomeController extends Controller
                 ->limit(3)
                 ->get();
 
-            $startingSprint = PricingTier::query()
-                ->active()
-                ->forBillingMode(PricingTier::MODE_SPRINT_FIXED)
+            $testimonials = Testimonial::query()
+                ->with('project')
+                ->published()
+                ->verified()
                 ->ordered()
-                ->first();
+                ->limit(3)
+                ->get();
         } catch (\Throwable) {
             $projects = collect();
             $posts = collect();
-            $startingSprint = null;
+            $testimonials = collect();
         }
 
         return view('welcome', [
@@ -57,7 +59,8 @@ class HomeController extends Controller
             'services' => $services,
             'projects' => $projects,
             'posts' => $posts,
-            'startingSprint' => $startingSprint,
+            'testimonials' => $testimonials,
+            'workflowStages' => self::defaultWorkflowStages(),
         ]);
     }
 
@@ -180,6 +183,13 @@ class HomeController extends Controller
             'contact.phone' => '803 3880 229',
             'contact.website' => 'www.c28studios.dev',
             'social.github_url' => 'https://github.com/iam-borisjacobs/c28studios',
+            'founder.name' => 'Boris Jacobs',
+            'founder.role' => 'Founder & Lead Software / Cloud Engineer',
+            'founder.bio' => 'C28 Studios is a founder-led software and cloud engineering studio focused on helping startups and growing businesses build, deploy, and operate reliable digital products.',
+            'founder.background' => 'Founded by a software developer with hands-on web application delivery experience and a primary focus on cloud infrastructure, Docker containerization, CI/CD automation, and practical DevSecOps.',
+            'founder.photo' => '',
+            'founder.github_url' => 'https://github.com/iam-borisjacobs',
+            'founder.linkedin_url' => '',
             'cta.primary_label' => 'Book a Consultation',
         ];
 
@@ -276,6 +286,47 @@ class HomeController extends Controller
                 'title' => '/etc/nginx/conf.d/c28-app.conf',
                 'language' => 'nginx',
                 'code' => "# Hardened Nginx Reverse Proxy + TLS 1.3\nupstream c28_backend {\n    server 127.0.0.1:8080 keepalive=32;\n}\n\nserver {\n    listen 443 ssl http2;\n    server_name app.clientdomain.com;\n\n    ssl_protocols TLSv1.2 TLSv1.3;\n    add_header Strict-Transport-Security \"max-age=63072000\" always;\n    add_header X-Frame-Options \"SAMEORIGIN\";\n\n    location / {\n        proxy_pass http://c28_backend;\n        proxy_set_header Host \$host;\n        proxy_set_header X-Forwarded-Proto \$scheme;\n    }\n}",
+            ],
+        ];
+    }
+
+    /**
+     * 6-Stage Repeatable C28 Client Engineering Workflow ("How We Work").
+     *
+     * @return array<int, array<string, string>>
+     */
+    public static function defaultWorkflowStages(): array
+    {
+        return [
+            [
+                'number' => '01',
+                'title' => 'Discovery',
+                'summary' => 'We understand your application, infrastructure, business requirements, and operational challenges.',
+            ],
+            [
+                'number' => '02',
+                'title' => 'Architecture & Planning',
+                'summary' => 'We define the deployment strategy, infrastructure requirements, security controls, and implementation plan.',
+            ],
+            [
+                'number' => '03',
+                'title' => 'Implementation',
+                'summary' => 'We build or improve your software and infrastructure, automate CI/CD workflows, and integrate engineering tooling.',
+            ],
+            [
+                'number' => '04',
+                'title' => 'Validation',
+                'summary' => 'We test deployment pipelines, application health endpoints, security gates, and recovery mechanisms.',
+            ],
+            [
+                'number' => '05',
+                'title' => 'Handover & Documentation',
+                'summary' => 'We deliver clear technical documentation, runbooks, and full ownership of your repositories and cloud accounts.',
+            ],
+            [
+                'number' => '06',
+                'title' => 'Ongoing Operations',
+                'summary' => 'For teams that want continued support, we provide maintenance, monitoring, security patching, and optimization via retainer.',
             ],
         ];
     }

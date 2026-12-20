@@ -91,6 +91,19 @@ class ProjectResource extends Resource
                                     ->rows(3)
                                     ->required()
                                     ->columnSpanFull(),
+
+                                Textarea::make('challenges_summary')
+                                    ->label('Implementation Challenges Encountered')
+                                    ->helperText('Optional: Document real technical bottlenecks, edge cases, or constraints overcome during delivery.')
+                                    ->rows(3)
+                                    ->columnSpanFull(),
+
+                                TextInput::make('verification_context')
+                                    ->label('Metric Verification & Environment Conditions')
+                                    ->placeholder('e.g. Measured in a simulated CI/CD + Docker Compose lab environment; not a live client SLA.')
+                                    ->helperText('State explicitly whether metrics were measured in client production or a simulated lab environment.')
+                                    ->maxLength(500)
+                                    ->columnSpanFull(),
                             ]),
 
                         Tabs\Tab::make('Metrics, Stack & Publishing')

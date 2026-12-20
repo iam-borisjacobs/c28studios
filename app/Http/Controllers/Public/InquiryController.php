@@ -24,6 +24,8 @@ class InquiryController extends Controller
             'project_type' => $validated['project_type'] ?? null,
             'budget_range' => $validated['budget_range'] ?? null,
             'timeline' => $validated['timeline'] ?? null,
+            'repo_url' => $validated['repo_url'] ?? null,
+            'current_infrastructure' => $validated['current_infrastructure'] ?? null,
             'message' => $validated['message'],
             'status' => Inquiry::STATUS_NEW,
             'ip_address' => $request->ip(),

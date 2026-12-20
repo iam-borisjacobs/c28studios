@@ -186,6 +186,37 @@
                         </div>
                     @endforeach
                 </div>
+
+                <!-- Regional Scope Transparency & Quote Process -->
+                <div class="mt-12 glass-card rounded-3xl p-6 sm:p-8 border border-emerald-500/25">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-6">
+                            <span class="text-[11px] font-mono uppercase tracking-widest text-neon-400 block mb-2">
+                                FLEXIBLE SCOPING &amp; REGIONAL TRANSPARENCY
+                            </span>
+                            <h3 class="text-lg sm:text-xl font-bold text-white mb-2">
+                                Tailored to Your Scope, Stack &amp; Business Stage
+                            </h3>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Engagements are scoped according to project complexity, infrastructure requirements, and business needs. Pricing may vary by client location and engagement model.
+                            </p>
+                        </div>
+                        <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                            <div class="p-4 rounded-2xl bg-obsidian-950/80 border border-emerald-500/15">
+                                <div class="font-mono text-neon-400 font-bold mb-1">01 // Share Goal</div>
+                                <p class="text-slate-400 leading-relaxed">Send a brief overview — no technical spec required upfront.</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-obsidian-950/80 border border-emerald-500/15">
+                                <div class="font-mono text-neon-400 font-bold mb-1">02 // Scope Call</div>
+                                <p class="text-slate-400 leading-relaxed">We review your app, hosting setup, and timeline together.</p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-obsidian-950/80 border border-emerald-500/15">
+                                <div class="font-mono text-neon-400 font-bold mb-1">03 // Clear Quote</div>
+                                <p class="text-slate-400 leading-relaxed">Receive fixed deliverables, timeline, and transparent pricing.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
     @endif

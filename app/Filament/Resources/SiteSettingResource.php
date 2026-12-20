@@ -47,6 +47,7 @@ class SiteSettingResource extends Resource
                         Select::make('group')
                             ->options([
                                 'brand' => 'Brand Identity',
+                                'founder' => 'Founder & About',
                                 'hero' => 'Hero Section',
                                 'console' => 'Interactive Console',
                                 'blueprint' => '10-Step Blueprint',

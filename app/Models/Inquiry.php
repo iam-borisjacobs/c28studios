@@ -42,6 +42,8 @@ class Inquiry extends Model
         'project_type',
         'budget_range',
         'timeline',
+        'repo_url',
+        'current_infrastructure',
         'message',
         'status',
         'admin_notes',

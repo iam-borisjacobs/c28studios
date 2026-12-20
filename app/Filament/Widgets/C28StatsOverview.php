@@ -23,10 +23,7 @@ class C28StatsOverview extends BaseWidget
             ->published()
             ->where('work_type', Project::WORK_TYPE_CLIENT_PRODUCTION)
             ->count();
-        $labProjects = Project::query()
-            ->published()
-            ->where('work_type', Project::WORK_TYPE_LAB_DEMONSTRATION)
-            ->count();
+        $studioLabProjects = $publishedProjects - $clientProjects;
 
         $activePricing = PricingTier::query()->active()->count();
         $sprintTiers = PricingTier::query()
@@ -54,7 +51,7 @@ class C28StatsOverview extends BaseWidget
                 ->color('success'),
 
             Stat::make('Published Projects', (string) $publishedProjects)
-                ->description("{$clientProjects} Client Production • {$labProjects} Lab Demonstrations")
+                ->description("{$clientProjects} Client Case Studies • {$studioLabProjects} Studio & Lab")
                 ->color('info'),
 
             Stat::make('Active Engagement Tiers', (string) $activePricing)

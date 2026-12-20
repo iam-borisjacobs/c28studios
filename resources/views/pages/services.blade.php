@@ -114,39 +114,85 @@
                     </button>
                 </div>
 
-                <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-                    @foreach($services as $service)
-                        <div id="service-{{ $service->slug }}" class="glass-card rounded-3xl p-7 flex flex-col justify-between">
-                            <div>
-                                <div class="flex items-center justify-between gap-2 mb-5">
-                                    <span class="text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full {{ $service->tier === 'primary' ? 'bg-emerald-500/20 text-neon-400 border border-emerald-500/35' : ($service->tier === 'secondary' ? 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/20' : 'bg-white/5 text-slate-300 border border-white/10') }}">
-                                        {{ $service->tier_badge ?? $service->tierLabel() }}
-                                    </span>
-                                    <span class="text-[10px] font-mono uppercase text-slate-400">
-                                        TIER: {{ strtoupper($service->tier) }}
-                                    </span>
+                <div class="lg:col-span-8 space-y-6">
+                    @php
+                        $coreSvc = $services->filter(fn ($s) => in_array($s->tier, ['primary', 'secondary'], true));
+                        $supportingSvc = $services->filter(fn ($s) => ! in_array($s->tier, ['primary', 'secondary'], true));
+                    @endphp
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        @foreach($coreSvc as $service)
+                            <div id="service-{{ $service->slug }}" class="{{ $service->tier === 'primary' ? 'glass-card-highlight' : 'glass-card border-emerald-500/35' }} rounded-3xl p-7 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between gap-2 mb-5">
+                                        <span class="text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full {{ $service->tier === 'primary' ? 'bg-neon-400 text-obsidian-950 font-bold' : 'bg-emerald-500/15 text-neon-400 border border-emerald-500/30' }}">
+                                            {{ $service->tier_badge ?? $service->tierLabel() }}
+                                        </span>
+                                        <span class="text-[10px] font-mono uppercase text-slate-400">
+                                            {{ $service->tier === 'primary' ? 'PRIMARY SPECIALIZATION' : 'SECONDARY SPECIALIZATION' }}
+                                        </span>
+                                    </div>
+
+                                    <h3 class="text-xl font-bold text-white mb-2">{{ $service->title }}</h3>
+                                    <p class="text-xs sm:text-sm text-slate-200 leading-relaxed mb-4">
+                                        {{ $service->short_outcome }}
+                                    </p>
+                                    @if(filled($service->description))
+                                        <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                                            {{ $service->description }}
+                                        </p>
+                                    @endif
                                 </div>
 
-                                <h3 class="text-lg font-bold text-white mb-2">{{ $service->title }}</h3>
-                                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
-                                    {{ $service->short_outcome }}
-                                </p>
-                                @if(filled($service->description))
-                                    <p class="text-xs text-slate-400 leading-relaxed mb-4">
-                                        {{ $service->description }}
-                                    </p>
+                                @if(is_array($service->deliverables) && count($service->deliverables) > 0)
+                                    <div class="pt-4 border-t border-emerald-500/20 text-xs text-slate-200 space-y-1.5 font-mono">
+                                        @foreach($service->deliverables as $deliverable)
+                                            <div>&bull; {{ $deliverable }}</div>
+                                        @endforeach
+                                    </div>
                                 @endif
                             </div>
+                        @endforeach
+                    </div>
 
-                            @if(is_array($service->deliverables) && count($service->deliverables) > 0)
-                                <div class="pt-4 border-t border-emerald-500/15 text-xs text-slate-300 space-y-1.5 font-mono">
-                                    @foreach($service->deliverables as $deliverable)
-                                        <div>&bull; {{ $deliverable }}</div>
-                                    @endforeach
-                                </div>
-                            @endif
+                    @if($supportingSvc->isNotEmpty())
+                        <div>
+                            <div class="text-[11px] font-mono uppercase tracking-widest text-slate-400 mb-3 px-1">
+                                Supporting Engineering Services
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                @foreach($supportingSvc as $service)
+                                    <div id="service-{{ $service->slug }}" class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+                                        <div>
+                                            <div class="flex items-center justify-between gap-2 mb-4">
+                                                <span class="text-[10px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10">
+                                                    {{ $service->tier_badge ?? $service->tierLabel() }}
+                                                </span>
+                                                <span class="text-[10px] font-mono uppercase text-slate-500">SUPPORTING</span>
+                                            </div>
+
+                                            <h3 class="text-lg font-bold text-white mb-2">{{ $service->title }}</h3>
+                                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-3">
+                                                {{ $service->short_outcome }}
+                                            </p>
+                                            @if(filled($service->description))
+                                                <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                                                    {{ $service->description }}
+                                                </p>
+                                            @endif
+                                        </div>
+
+                                        @if(is_array($service->deliverables) && count($service->deliverables) > 0)
+                                            <div class="pt-4 border-t border-white/10 text-xs text-slate-400 space-y-1.5 font-mono">
+                                                @foreach($service->deliverables as $deliverable)
+                                                    <div>&bull; {{ $deliverable }}</div>
+                                                @endforeach
+                                            </div>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
                         </div>
-                    @endforeach
+                    @endif
                 </div>
             </div>
         </div>

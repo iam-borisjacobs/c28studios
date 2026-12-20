@@ -43,6 +43,8 @@ class StoreInquiryRequest extends FormRequest
             'project_type',
             'budget_range',
             'timeline',
+            'repo_url',
+            'current_infrastructure',
             'message',
         ];
 
@@ -103,6 +105,8 @@ class StoreInquiryRequest extends FormRequest
             'project_type' => ['nullable', 'string', 'max:80', $noInjectionPayload],
             'budget_range' => ['nullable', 'string', 'max:80', $noInjectionPayload],
             'timeline' => ['nullable', 'string', 'max:80', $noInjectionPayload],
+            'repo_url' => ['nullable', 'string', 'max:255', $noInjectionPayload],
+            'current_infrastructure' => ['nullable', 'string', 'max:255', $noInjectionPayload],
             'message' => ['required', 'string', 'min:10', 'max:5000', $noInjectionPayload],
             'website_url' => ['nullable', 'string', 'max:0'],
         ];
@@ -114,11 +118,11 @@ class StoreInquiryRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Please provide your name and role.',
-            'email.required' => 'Please provide a valid work email address.',
-            'service_interest.required' => 'Please select the primary C28 engineering service you need.',
-            'message.required' => 'Please share a brief overview of your repository, infrastructure, or project scope.',
-            'message.min' => 'Please provide at least 10 characters of context so our engineers can prepare for your review.',
+            'name.required' => 'Please provide your name.',
+            'email.required' => 'Please provide a valid email address.',
+            'service_interest.required' => 'Please select what you need help with.',
+            'message.required' => 'Please share a brief description of what you are trying to solve.',
+            'message.min' => 'Please share at least 10 characters so we understand how we can help.',
             'website_url.max' => 'Automated spam submission rejected.',
         ];
     }

@@ -238,10 +238,13 @@ window.c28SubmitModal = async function (event) {
         company: document.getElementById("modalCompanyInput")?.value || "",
         engagement_mode:
             document.getElementById("modalEngagementMode")?.value ||
-            "sprint_fixed",
+            "architecture_review",
         service_interest:
             document.getElementById("modalServiceSelect")?.value ||
             "DevOps & Cloud Engineering",
+        repo_url: document.getElementById("modalRepoUrlInput")?.value || "",
+        current_infrastructure:
+            document.getElementById("modalInfraInput")?.value || "",
         message: document.getElementById("modalNotes")?.value || "",
         website_url:
             document.getElementById("modalWebsiteUrlInput")?.value || "",
@@ -1067,6 +1070,28 @@ window.c28SubmitMentorshipForm = async function (event) {
     pkgSelect.addEventListener("change", syncBudget);
     syncBudget();
 })();
+
+window.c28ToggleOptionalFields = function (targetId, triggerBtn) {
+    const panel = document.getElementById(targetId);
+    if (!panel) return;
+    const willOpen = panel.classList.contains("hidden");
+    panel.classList.toggle("hidden");
+    if (triggerBtn) {
+        triggerBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        const span = triggerBtn.querySelector("span") || triggerBtn;
+        if (willOpen) {
+            span.textContent = "− Hide optional technical details";
+        } else {
+            span.textContent =
+                targetId === "contactOptionalFields"
+                    ? "+ Add technical details (optional — repository, infrastructure, timeline)"
+                    : "+ Add technical details (optional)";
+        }
+    }
+    if (willOpen && window.c28SyncCustomSelects) {
+        window.c28SyncCustomSelects();
+    }
+};
 
 // Archive filter pills for /projects and /insights
 window.c28FilterProjects = function (workType) {
