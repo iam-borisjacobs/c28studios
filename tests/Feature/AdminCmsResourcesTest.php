@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Blocks\C28BuilderBlocks;
+use App\Filament\Pages\StudioIdentity;
 use App\Filament\Resources\FaqResource\Pages\CreateFaq;
 use App\Filament\Resources\PostResource\Pages\CreatePost;
 use App\Filament\Resources\PricingTierResource\Pages\EditPricingTier;
@@ -10,6 +11,8 @@ use App\Filament\Resources\ProjectResource\Pages\CreateProject;
 use App\Filament\Resources\ServiceResource\Pages\CreateService;
 use App\Filament\Resources\SiteSettingResource\Pages\EditSiteSetting;
 use App\Filament\Widgets\C28StatsOverview;
+use App\Filament\Widgets\LatestInquiriesWidget;
+use App\Filament\Widgets\StudioQuickActionsWidget;
 use App\Models\Faq;
 use App\Models\Post;
 use App\Models\PricingTier;
@@ -34,6 +37,7 @@ class AdminCmsResourcesTest extends TestCase
         $admin = User::factory()->admin()->create();
 
         $routes = [
+            '/admin/studio-identity',
             '/admin/services',
             '/admin/projects',
             '/admin/pricing-tiers',
@@ -72,12 +76,25 @@ class AdminCmsResourcesTest extends TestCase
         $this->actingAs($admin);
 
         Livewire::test(C28StatsOverview::class)
+            ->assertSee('Unread Inquiries')
             ->assertSee('Active Services')
             ->assertSee('Published Projects')
             ->assertSee('0 Client Case Studies • 3 Studio & Lab')
             ->assertSee('Active Engagement Tiers')
-            ->assertSee('3 Fixed Sprints • 3 Monthly Retainers')
-            ->assertSee('Published Lab Notes & Posts');
+            ->assertSee('3 Fixed Sprints • 3 Monthly Retainers • 5 Lab Notes');
+
+        Livewire::test(StudioQuickActionsWidget::class)
+            ->assertSee('C28 Studio Quick Actions')
+            ->assertSee('Brand, Founder & Contact')
+            ->assertSee('Open Live Website');
+
+        Livewire::test(LatestInquiriesWidget::class)
+            ->assertSee('Recent Consultation & Mentorship Inquiries');
+
+        $this->get('/admin')
+            ->assertStatus(200)
+            ->assertSee('C28 Control Plane')
+            ->assertSee('C28 Studios Logo');
     }
 
     public function test_admin_can_create_service_with_builder_blocks_via_filament_resource(): void
@@ -246,6 +263,63 @@ class AdminCmsResourcesTest extends TestCase
             '1. Automated GitHub Actions Pipeline',
             SiteSetting::getValue('hero.console_tabs')['pipeline']['label']
         );
+    }
+
+    public function test_text_site_setting_preserves_and_displays_saved_value_when_reopened(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin);
+
+        $setting = SiteSetting::setValue(
+            'brand.logo_text',
+            'C28 Studios',
+            'brand',
+            SiteSetting::TYPE_TEXT,
+            'Short logo badge text shown when no logo image is uploaded'
+        );
+
+        // Regression test: FileUpload must NOT wipe plain-text value on hydration
+        Livewire::test(EditSiteSetting::class, ['record' => $setting->getRouteKey()])
+            ->assertFormSet([
+                'key' => 'brand.logo_text',
+                'value' => 'C28 Studios',
+            ])
+            ->fillForm([
+                'value' => 'C28 HQ',
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('C28 HQ', SiteSetting::getValue('brand.logo_text'));
+
+        // Reopening the Edit page immediately displays the newly saved text
+        Livewire::test(EditSiteSetting::class, ['record' => $setting->getRouteKey()])
+            ->assertFormSet([
+                'value' => 'C28 HQ',
+            ]);
+    }
+
+    public function test_studio_identity_page_saves_brand_founder_and_contact_settings(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin);
+
+        Livewire::test(StudioIdentity::class)
+            ->assertFormSet([
+                'founder_name' => 'Boris Jacobs',
+            ])
+            ->fillForm([
+                'brand_name' => 'C28 STUDIOS',
+                'brand_logo_text' => 'C28',
+                'founder_linkedin_url' => 'https://linkedin.com/in/borisjacobs',
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('C28 STUDIOS', SiteSetting::getValue('brand.name'));
+        $this->assertSame('C28', SiteSetting::getValue('brand.logo_text'));
+        $this->assertSame('https://linkedin.com/in/borisjacobs', SiteSetting::getValue('founder.linkedin_url'));
     }
 }
 

@@ -2,6 +2,11 @@
 
 namespace App\Filament\Widgets;
 
+use App\Filament\Resources\InquiryResource;
+use App\Filament\Resources\PostResource;
+use App\Filament\Resources\PricingTierResource;
+use App\Filament\Resources\ProjectResource;
+use App\Filament\Resources\ServiceResource;
 use App\Models\Inquiry;
 use App\Models\Post;
 use App\Models\PricingTier;
@@ -13,6 +18,13 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 class C28StatsOverview extends BaseWidget
 {
     protected static ?int $sort = 1;
+
+    protected int | string | array $columnSpan = 'full';
+
+    protected function getColumns(): int
+    {
+        return 4;
+    }
 
     protected function getStats(): array
     {
@@ -46,25 +58,29 @@ class C28StatsOverview extends BaseWidget
         }
 
         return [
+            Stat::make('Unread Inquiries', (string) $unreadInquiries)
+                ->description("{$activePipeline} Active in Engineering Pipeline")
+                ->descriptionIcon('heroicon-m-inbox-arrow-down')
+                ->color($unreadInquiries > 0 ? 'success' : 'gray')
+                ->url(InquiryResource::getUrl('index')),
+
             Stat::make('Active Services', (string) $activeServices)
                 ->description('4-Tier Hierarchy: DevOps -> DevSecOps -> Software -> Web')
-                ->color('success'),
+                ->descriptionIcon('heroicon-m-server-stack')
+                ->color('success')
+                ->url(ServiceResource::getUrl('index')),
 
             Stat::make('Published Projects', (string) $publishedProjects)
                 ->description("{$clientProjects} Client Case Studies • {$studioLabProjects} Studio & Lab")
-                ->color('info'),
+                ->descriptionIcon('heroicon-m-cpu-chip')
+                ->color('info')
+                ->url(ProjectResource::getUrl('index')),
 
             Stat::make('Active Engagement Tiers', (string) $activePricing)
-                ->description("{$sprintTiers} Fixed Sprints • {$retainerTiers} Monthly Retainers")
-                ->color('success'),
-
-            Stat::make('Published Lab Notes & Posts', (string) $publishedPosts)
-                ->description('Across 5 C28 Engineering Categories')
-                ->color('primary'),
-
-            Stat::make('Unread Inquiries', (string) $unreadInquiries)
-                ->description("{$activePipeline} Active in Engineering Pipeline")
-                ->color($unreadInquiries > 0 ? 'success' : 'gray'),
+                ->description("{$sprintTiers} Fixed Sprints • {$retainerTiers} Monthly Retainers • {$publishedPosts} Lab Notes")
+                ->descriptionIcon('heroicon-m-currency-dollar')
+                ->color('primary')
+                ->url(PricingTierResource::getUrl('index')),
         ];
     }
 }
