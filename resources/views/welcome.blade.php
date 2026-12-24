@@ -498,33 +498,38 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 <!-- Left: Founder-Led About C28 Studios Card -->
                 <div class="lg:col-span-6 glass-card rounded-3xl p-7 sm:p-9 border border-emerald-500/25">
-                    <span class="inline-block px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-widest text-neon-400 section-badge mb-4">
+                    <span class="inline-block px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-widest text-neon-400 section-badge mb-3">
                         ABOUT C28 STUDIOS
                     </span>
-                    <h2 class="text-2xl font-extrabold text-white tracking-tight mb-4">
+                    <h2 class="text-2xl font-extrabold text-white tracking-tight mb-6">
                         A Founder-Led Engineering Studio
                     </h2>
 
-                    <div class="flex items-center gap-4 mb-5">
+                    <div class="flex flex-col sm:flex-row gap-6 items-start mb-6">
                         @if($founderPhotoUrl !== '')
-                            <img src="{{ $founderPhotoUrl }}" alt="{{ $founderName }}" class="w-16 h-16 rounded-2xl object-cover border border-emerald-500/40 shrink-0">
+                            <img
+                                src="{{ $founderPhotoUrl }}"
+                                alt="{{ $founderName }}"
+                                class="w-40 h-52 sm:w-44 sm:h-56 rounded-2xl object-cover object-top border border-emerald-500/40 shadow-lg shrink-0"
+                            >
                         @else
-                            <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center font-mono text-lg font-bold text-neon-400 shrink-0">
+                            <div class="w-40 h-52 sm:w-44 sm:h-56 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center font-mono text-3xl font-bold text-neon-400 shrink-0">
                                 {{ collect(explode(' ', $founderName))->map(fn ($w) => strtoupper(substr($w, 0, 1)))->take(2)->implode('') }}
                             </div>
                         @endif
-                        <div>
-                            <div class="text-base font-bold text-white">{{ $founderName }}</div>
-                            <div class="text-xs font-mono text-neon-400">{{ $founderRole }}</div>
+
+                        <div class="min-w-0 flex-1">
+                            <div class="text-lg font-bold text-white leading-tight">{{ $founderName }}</div>
+                            <div class="text-xs font-mono text-neon-400 mt-1 mb-4">{{ $founderRole }}</div>
+
+                            <p class="text-sm text-slate-200 leading-relaxed mb-3">
+                                {{ $founderBio }}
+                            </p>
+                            <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                                {{ $founderBackground }}
+                            </p>
                         </div>
                     </div>
-
-                    <p class="text-sm text-slate-200 leading-relaxed mb-3">
-                        {{ $founderBio }}
-                    </p>
-                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-6">
-                        {{ $founderBackground }}
-                    </p>
 
                     <div class="flex flex-wrap items-center gap-3 pt-4 border-t border-emerald-500/15 text-xs font-mono">
                         @if($founderGithub !== '')
