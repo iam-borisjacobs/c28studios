@@ -497,7 +497,7 @@
         <div class="w-full px-4 sm:px-8 lg:px-12 xl:px-16 2xl:px-20">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 <!-- Left: Founder-Led About C28 Studios Card -->
-                <div class="lg:col-span-6 glass-card rounded-3xl p-7 sm:p-9 border border-emerald-500/25">
+                <div class="lg:col-span-6 glass-card rounded-3xl p-7 sm:p-9 border border-emerald-500/25 overflow-hidden">
                     <span class="inline-block px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-widest text-neon-400 section-badge mb-3">
                         ABOUT C28 STUDIOS
                     </span>
@@ -510,10 +510,16 @@
                             <img
                                 src="{{ $founderPhotoUrl }}"
                                 alt="{{ $founderName }}"
-                                class="w-40 h-52 sm:w-44 sm:h-56 rounded-2xl object-cover object-top border border-emerald-500/40 shadow-lg shrink-0"
+                                width="176"
+                                height="224"
+                                style="width: 176px; height: 224px; min-width: 176px; object-fit: cover; object-position: top;"
+                                class="w-44 h-56 rounded-2xl object-cover object-top border border-emerald-500/40 shadow-lg shrink-0"
                             >
                         @else
-                            <div class="w-40 h-52 sm:w-44 sm:h-56 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center font-mono text-3xl font-bold text-neon-400 shrink-0">
+                            <div
+                                style="width: 176px; height: 224px; min-width: 176px;"
+                                class="w-44 h-56 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center font-mono text-3xl font-bold text-neon-400 shrink-0"
+                            >
                                 {{ collect(explode(' ', $founderName))->map(fn ($w) => strtoupper(substr($w, 0, 1)))->take(2)->implode('') }}
                             </div>
                         @endif
