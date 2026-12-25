@@ -940,6 +940,30 @@ class C28ContentSeeder extends Seeder
             SiteSetting::TYPE_TEXT,
             'Founder LinkedIn profile URL (leave blank to hide until added)'
         );
+
+        SiteSetting::query()->firstOrCreate(
+            ['key' => 'founder.links'],
+            [
+                'group' => 'founder',
+                'type' => SiteSetting::TYPE_JSON,
+                'json_value' => [
+                    ['label' => 'GitHub Profile', 'icon' => 'github', 'url' => 'https://github.com/iam-borisjacobs'],
+                ],
+                'description' => 'Unlimited custom-named founder profile links with icons',
+            ]
+        );
+
+        SiteSetting::query()->firstOrCreate(
+            ['key' => 'social.links'],
+            [
+                'group' => 'social',
+                'type' => SiteSetting::TYPE_JSON,
+                'json_value' => [
+                    ['label' => 'GitHub', 'icon' => 'github', 'url' => 'https://github.com/iam-borisjacobs/c28studios', 'show_in_header' => true],
+                ],
+                'description' => 'Studio social media links with icons displayed in the header, footer, and contact page',
+            ]
+        );
     }
 
     /**

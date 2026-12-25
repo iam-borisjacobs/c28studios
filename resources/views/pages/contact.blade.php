@@ -5,6 +5,7 @@
     $contactEmail = $settings['contact.email'] ?? 'contact@c28studios.dev';
     $contactPhone = $settings['contact.phone'] ?? '803 3880 229';
     $contactWebsite = $settings['contact.website'] ?? 'www.c28studios.dev';
+    $socialLinks = \App\Http\Controllers\Public\HomeController::resolveSocialLinks($settings);
     $pageUrl = route('contact');
     $pageTitle = 'Scope Your Project & Consultation Intake | ' . $brandName;
     $pageDescription = 'Book a technical consultation or scope your DevOps pipeline, DevSecOps security gate, SaaS platform, or website project directly with C28 Studios.';
@@ -100,6 +101,28 @@
                         <div>Email: <a href="mailto:{{ $contactEmail }}" class="text-neon-400 hover:underline">{{ $contactEmail }}</a></div>
                         <div>Phone: <a href="tel:{{ preg_replace('/\s+/', '', $contactPhone) }}" class="text-neon-400 hover:underline">{{ $contactPhone }}</a></div>
                         <div>Website: <a href="https://{{ ltrim($contactWebsite, 'https://') }}" target="_blank" rel="noopener" class="text-neon-400 hover:underline">{{ $contactWebsite }}</a></div>
+
+                        @if(count($socialLinks) > 0)
+                            <div class="pt-4 mt-4 border-t border-emerald-500/15">
+                                <div class="text-[10px] uppercase tracking-widest text-slate-400 mb-2.5">Social &amp; Engineering Channels</div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    @foreach($socialLinks as $link)
+                                        @php
+                                            $isExternal = str_starts_with(strtolower($link['url']), 'http://') || str_starts_with(strtolower($link['url']), 'https://');
+                                        @endphp
+                                        <a
+                                            href="{{ $link['url'] }}"
+                                            @if($isExternal) target="_blank" rel="noopener noreferrer" @endif
+                                            aria-label="{{ $link['label'] }}"
+                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-obsidian-950 border border-white/15 hover:border-neon-400 text-slate-200 hover:text-neon-400 transition"
+                                        >
+                                            <x-social-icon :name="$link['icon']" class="w-3.5 h-3.5 shrink-0 text-neon-400" />
+                                            <span>{{ $link['label'] }}</span>
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
                     </div>
                 </div>
 

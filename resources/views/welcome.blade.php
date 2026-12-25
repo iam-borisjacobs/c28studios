@@ -19,8 +19,12 @@
     $founderPhotoUrl = $founderPhoto !== ''
         ? (str_starts_with($founderPhoto, 'http://') || str_starts_with($founderPhoto, 'https://') || str_starts_with($founderPhoto, '/') ? $founderPhoto : asset('storage/' . ltrim($founderPhoto, '/')))
         : '';
-    $founderGithub = trim((string) ($settings['founder.github_url'] ?? 'https://github.com/iam-borisjacobs'));
-    $founderLinkedin = trim((string) ($settings['founder.linkedin_url'] ?? ''));
+    $founderLinks = \App\Http\Controllers\Public\HomeController::resolveFounderLinks($settings);
+    $founderSameAs = collect($founderLinks)
+        ->pluck('url')
+        ->filter(fn (string $url): bool => str_starts_with(strtolower($url), 'http://') || str_starts_with(strtolower($url), 'https://'))
+        ->values()
+        ->all();
 
     $coreServices = $services->filter(fn ($s) => in_array($s->tier, ['primary', 'secondary'], true))->values();
     $supportingServices = $services->filter(fn ($s) => ! in_array($s->tier, ['primary', 'secondary'], true))->values();
@@ -53,11 +57,12 @@
         'url' => $seoSiteUrl,
         'email' => $seoEmail,
         'telephone' => $seoPhone,
-        'founder' => [
+        'founder' => array_filter([
             '@type' => 'Person',
             'name' => $founderName,
             'jobTitle' => $founderRole,
-        ],
+            'sameAs' => $founderSameAs !== [] ? $founderSameAs : null,
+        ]),
         'knowsAbout' => [
             'DevOps & Cloud Engineering',
             'CI/CD Pipelines (GitHub Actions)',
@@ -537,18 +542,24 @@
                         </div>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-3 pt-4 border-t border-emerald-500/15 text-xs font-mono">
-                        @if($founderGithub !== '')
-                            <a href="{{ $founderGithub }}" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-lg bg-obsidian-950 border border-white/15 hover:border-neon-400 text-slate-200 hover:text-neon-400 transition">
-                                GitHub Profile &rarr;
-                            </a>
-                        @endif
-                        @if($founderLinkedin !== '')
-                            <a href="{{ $founderLinkedin }}" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-lg bg-obsidian-950 border border-white/15 hover:border-neon-400 text-slate-200 hover:text-neon-400 transition">
-                                LinkedIn Profile &rarr;
-                            </a>
-                        @endif
-                    </div>
+                    @if(count($founderLinks) > 0)
+                        <div class="flex flex-wrap items-center gap-2.5 pt-4 border-t border-emerald-500/15 text-xs font-mono">
+                            @foreach($founderLinks as $link)
+                                @php
+                                    $isExternal = str_starts_with(strtolower($link['url']), 'http://') || str_starts_with(strtolower($link['url']), 'https://');
+                                @endphp
+                                <a
+                                    href="{{ $link['url'] }}"
+                                    @if($isExternal) target="_blank" rel="noopener noreferrer" @endif
+                                    class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-obsidian-950 border border-white/15 hover:border-neon-400 text-slate-200 hover:text-neon-400 transition group"
+                                >
+                                    <x-social-icon :name="$link['icon']" class="w-4 h-4 shrink-0 text-neon-400 group-hover:scale-105 transition-transform" />
+                                    <span>{{ $link['label'] }}</span>
+                                    <span aria-hidden="true" class="text-slate-500 group-hover:text-neon-400 transition-colors">&rarr;</span>
+                                </a>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
 
                 <!-- Right: Recent Engineering Walkthroughs -->

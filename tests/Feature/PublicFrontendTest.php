@@ -396,4 +396,87 @@ class PublicFrontendTest extends TestCase
             'budget_range' => '₦450,000 (16 weeks)',
         ]);
     }
+
+    public function test_homepage_header_footer_and_contact_render_custom_founder_links_social_icons_and_block_unsafe_urls(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        SiteSetting::setValue('founder.links', [
+            [
+                'label' => 'Watch on YouTube',
+                'icon' => 'youtube',
+                'url' => 'https://youtube.com/@c28studios',
+            ],
+            [
+                'label' => 'Book Discovery Call',
+                'icon' => 'calendar',
+                'url' => 'https://cal.com/boris-c28',
+            ],
+            [
+                'label' => 'Unsafe Founder Link',
+                'icon' => 'link',
+                'url' => 'javascript:alert(1)',
+            ],
+        ], 'founder', SiteSetting::TYPE_JSON);
+
+        SiteSetting::setValue('social.links', [
+            [
+                'label' => 'C28 on X',
+                'icon' => 'x',
+                'url' => 'https://x.com/c28studios',
+                'show_in_header' => true,
+            ],
+            [
+                'label' => 'C28 Discord',
+                'icon' => 'discord',
+                'url' => 'https://discord.gg/c28studios',
+                'show_in_header' => false,
+            ],
+            [
+                'label' => 'Unsafe Social Scheme',
+                'icon' => 'globe',
+                'url' => 'data:text/html,<script>alert(1)</script>',
+                'show_in_header' => true,
+            ],
+        ], 'social', SiteSetting::TYPE_JSON);
+
+        $response = $this->get('/');
+        $response->assertStatus(200);
+
+        // Custom-named Founder links with icons
+        $response->assertSee('Watch on YouTube');
+        $response->assertSee('https://youtube.com/@c28studios');
+        $response->assertSee('Book Discovery Call');
+        $response->assertSee('https://cal.com/boris-c28');
+
+        // Header & Footer social media links
+        $response->assertSee('id="c28HeaderSocialLinks"', false);
+        $response->assertSee('id="c28FooterSocialLinks"', false);
+        $response->assertSee('aria-label="C28 on X"', false);
+        $response->assertSee('https://x.com/c28studios');
+        $response->assertSee('C28 Discord');
+
+        // Verify show_in_header=false is excluded from the header container while remaining in footer
+        $html = $response->getContent();
+        $headerStart = strpos($html, 'id="c28HeaderSocialLinks"');
+        $themeTogglePos = strpos($html, 'id="c28ThemeToggle"');
+        $this->assertNotFalse($headerStart);
+        $this->assertNotFalse($themeTogglePos);
+        $headerChunk = substr($html, $headerStart, $themeTogglePos - $headerStart);
+        $this->assertStringContainsString('C28 on X', $headerChunk);
+        $this->assertStringNotContainsString('C28 Discord', $headerChunk);
+
+        // Unsafe URL schemes must be stripped completely
+        $response->assertDontSee('Unsafe Founder Link');
+        $response->assertDontSee('javascript:alert(1)');
+        $response->assertDontSee('Unsafe Social Scheme');
+        $response->assertDontSee('data:text/html');
+
+        // /contact displays studio social channels cleanly
+        $this->get(route('contact'))
+            ->assertStatus(200)
+            ->assertSee('C28 on X')
+            ->assertSee('C28 Discord')
+            ->assertDontSee('Unsafe Social Scheme');
+    }
 }

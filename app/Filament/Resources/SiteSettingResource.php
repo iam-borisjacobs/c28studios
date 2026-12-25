@@ -105,6 +105,10 @@ class SiteSettingResource extends Resource
                 'label' => 'Studio GitHub Repository URL',
                 'where' => 'Linked from the site footer under Architecture → GitHub Repository.',
             ],
+            'social.links' => [
+                'label' => 'Studio Social Media Links (Header & Footer)',
+                'where' => 'Custom-named social media links with icons displayed in the top navigation bar, mobile drawer, footer, and /contact.',
+            ],
             'cta.primary_label' => [
                 'label' => 'Primary Consultation Button Label',
                 'where' => 'Text on the primary CTA button in the top navbar, hero, and homepage bottom bar.',
@@ -131,11 +135,15 @@ class SiteSettingResource extends Resource
             ],
             'founder.github_url' => [
                 'label' => 'Founder GitHub Profile URL',
-                'where' => '"GitHub Profile" button inside "About C28 Studios" on the homepage.',
+                'where' => 'Legacy GitHub URL fallback (manage unlimited custom links under Brand, Founder & Contact).',
             ],
             'founder.linkedin_url' => [
                 'label' => 'Founder LinkedIn Profile URL',
-                'where' => '"LinkedIn Profile" button inside "About C28 Studios" (hidden automatically when blank).',
+                'where' => 'Legacy LinkedIn URL fallback (manage unlimited custom links under Brand, Founder & Contact).',
+            ],
+            'founder.links' => [
+                'label' => 'Founder Custom Profile Links & Icons',
+                'where' => 'Unlimited custom-named links with per-link icons displayed at the bottom of the "About C28 Studios" card.',
             ],
         ];
 

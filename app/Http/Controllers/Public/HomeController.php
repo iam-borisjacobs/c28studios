@@ -183,6 +183,7 @@ class HomeController extends Controller
             'contact.phone' => '803 3880 229',
             'contact.website' => 'www.c28studios.dev',
             'social.github_url' => 'https://github.com/iam-borisjacobs/c28studios',
+            'social.links' => [],
             'founder.name' => 'Boris Jacobs',
             'founder.role' => 'Founder & Lead Software / Cloud Engineer',
             'founder.bio' => 'C28 Studios is a founder-led software and cloud engineering studio focused on helping startups and growing businesses build, deploy, and operate reliable digital products.',
@@ -190,6 +191,7 @@ class HomeController extends Controller
             'founder.photo' => '',
             'founder.github_url' => 'https://github.com/iam-borisjacobs',
             'founder.linkedin_url' => '',
+            'founder.links' => [],
             'cta.primary_label' => 'Book a Consultation',
         ];
 
@@ -329,5 +331,170 @@ class HomeController extends Controller
                 'summary' => 'For teams that want continued support, we provide maintenance, monitoring, security patching, and optimization via retainer.',
             ],
         ];
+    }
+
+    /**
+     * Curated inline SVG icon options for custom Founder & Studio Social links.
+     *
+     * @return array<string, string>
+     */
+    public static function socialIconOptions(): array
+    {
+        return [
+            'github' => 'GitHub',
+            'linkedin' => 'LinkedIn',
+            'x' => 'X / Twitter',
+            'youtube' => 'YouTube',
+            'instagram' => 'Instagram',
+            'tiktok' => 'TikTok',
+            'facebook' => 'Facebook',
+            'whatsapp' => 'WhatsApp',
+            'telegram' => 'Telegram',
+            'discord' => 'Discord',
+            'medium' => 'Medium / Blog',
+            'globe' => 'Website / Portfolio',
+            'mail' => 'Email',
+            'calendar' => 'Booking / Calendar',
+            'code' => 'Code / Projects',
+            'link' => 'External Link (Generic)',
+        ];
+    }
+
+    /**
+     * Strictly allow only safe external/contact URL schemes (blocks javascript:, data:, etc.).
+     */
+    public static function sanitizeLinkUrl(?string $url): ?string
+    {
+        $trimmed = trim((string) $url);
+        if ($trimmed === '' || preg_match('/[\x00-\x1F\x7F]/', $trimmed) === 1) {
+            return null;
+        }
+
+        if (preg_match('/^https?:\/\//i', $trimmed) === 1) {
+            return filter_var($trimmed, FILTER_VALIDATE_URL) !== false ? $trimmed : null;
+        }
+
+        if (preg_match('/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i', $trimmed) === 1) {
+            return $trimmed;
+        }
+
+        if (preg_match('/^tel:[+0-9()\-\s]{5,25}$/i', $trimmed) === 1) {
+            return $trimmed;
+        }
+
+        return null;
+    }
+
+    /**
+     * Resolve custom-named Founder profile links with backwards-compatible fallback.
+     *
+     * @param  array<string, mixed>  $settings
+     * @return array<int, array{label: string, icon: string, url: string}>
+     */
+    public static function resolveFounderLinks(array $settings): array
+    {
+        $allowedIcons = array_keys(self::socialIconOptions());
+        $raw = $settings['founder.links'] ?? null;
+
+        if (is_array($raw) && count($raw) > 0) {
+            $resolved = [];
+            foreach ($raw as $item) {
+                if (! is_array($item)) {
+                    continue;
+                }
+                $label = trim((string) ($item['label'] ?? ''));
+                $url = self::sanitizeLinkUrl(isset($item['url']) ? (string) $item['url'] : null);
+                $icon = strtolower(trim((string) ($item['icon'] ?? 'link')));
+                if (! in_array($icon, $allowedIcons, true)) {
+                    $icon = 'link';
+                }
+                if ($label !== '' && $url !== null) {
+                    $resolved[] = [
+                        'label' => $label,
+                        'icon' => $icon,
+                        'url' => $url,
+                    ];
+                }
+            }
+
+            return $resolved;
+        }
+
+        // Legacy fallback when founder.links has not been configured yet
+        $fallback = [];
+        $github = self::sanitizeLinkUrl(isset($settings['founder.github_url']) ? (string) $settings['founder.github_url'] : null);
+        if ($github !== null) {
+            $fallback[] = [
+                'label' => 'GitHub Profile',
+                'icon' => 'github',
+                'url' => $github,
+            ];
+        }
+
+        $linkedin = self::sanitizeLinkUrl(isset($settings['founder.linkedin_url']) ? (string) $settings['founder.linkedin_url'] : null);
+        if ($linkedin !== null) {
+            $fallback[] = [
+                'label' => 'LinkedIn Profile',
+                'icon' => 'linkedin',
+                'url' => $linkedin,
+            ];
+        }
+
+        return $fallback;
+    }
+
+    /**
+     * Resolve Studio social media links for header, mobile menu, footer, and contact page.
+     *
+     * @param  array<string, mixed>  $settings
+     * @return array<int, array{label: string, icon: string, url: string, show_in_header: bool}>
+     */
+    public static function resolveSocialLinks(array $settings): array
+    {
+        $allowedIcons = array_keys(self::socialIconOptions());
+        $raw = $settings['social.links'] ?? null;
+
+        if (is_array($raw) && count($raw) > 0) {
+            $resolved = [];
+            foreach ($raw as $item) {
+                if (! is_array($item)) {
+                    continue;
+                }
+                $label = trim((string) ($item['label'] ?? ''));
+                $url = self::sanitizeLinkUrl(isset($item['url']) ? (string) $item['url'] : null);
+                $icon = strtolower(trim((string) ($item['icon'] ?? 'link')));
+                if (! in_array($icon, $allowedIcons, true)) {
+                    $icon = 'link';
+                }
+                $showInHeader = array_key_exists('show_in_header', $item)
+                    ? filter_var($item['show_in_header'], FILTER_VALIDATE_BOOLEAN)
+                    : true;
+
+                if ($label !== '' && $url !== null) {
+                    $resolved[] = [
+                        'label' => $label,
+                        'icon' => $icon,
+                        'url' => $url,
+                        'show_in_header' => $showInHeader,
+                    ];
+                }
+            }
+
+            return $resolved;
+        }
+
+        // Legacy fallback when social.links has not been configured yet
+        $fallback = [];
+        $github = self::sanitizeLinkUrl(isset($settings['social.github_url']) ? (string) $settings['social.github_url'] : null);
+        if ($github !== null) {
+            $fallback[] = [
+                'label' => 'GitHub',
+                'icon' => 'github',
+                'url' => $github,
+                'show_in_header' => true,
+            ];
+        }
+
+        return $fallback;
     }
 }

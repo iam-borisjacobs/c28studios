@@ -312,7 +312,43 @@ class AdminCmsResourcesTest extends TestCase
             ->fillForm([
                 'brand_name' => 'C28 STUDIOS',
                 'brand_logo_text' => 'C28',
-                'founder_linkedin_url' => 'https://linkedin.com/in/borisjacobs',
+                'founder_links' => [
+                    [
+                        'label' => 'GitHub Profile',
+                        'icon' => 'github',
+                        'url' => 'https://github.com/iam-borisjacobs',
+                    ],
+                    [
+                        'label' => 'LinkedIn Profile',
+                        'icon' => 'linkedin',
+                        'url' => 'https://linkedin.com/in/borisjacobs',
+                    ],
+                    [
+                        'label' => 'Engineering YouTube',
+                        'icon' => 'youtube',
+                        'url' => 'https://youtube.com/@c28studios',
+                    ],
+                ],
+                'social_links' => [
+                    [
+                        'label' => 'C28 GitHub',
+                        'icon' => 'github',
+                        'url' => 'https://github.com/iam-borisjacobs/c28studios',
+                        'show_in_header' => true,
+                    ],
+                    [
+                        'label' => 'Follow on X',
+                        'icon' => 'x',
+                        'url' => 'https://x.com/c28studios',
+                        'show_in_header' => true,
+                    ],
+                    [
+                        'label' => 'C28 Discord',
+                        'icon' => 'discord',
+                        'url' => 'https://discord.gg/c28studios',
+                        'show_in_header' => false,
+                    ],
+                ],
             ])
             ->call('save')
             ->assertHasNoFormErrors();
@@ -320,6 +356,18 @@ class AdminCmsResourcesTest extends TestCase
         $this->assertSame('C28 STUDIOS', SiteSetting::getValue('brand.name'));
         $this->assertSame('C28', SiteSetting::getValue('brand.logo_text'));
         $this->assertSame('https://linkedin.com/in/borisjacobs', SiteSetting::getValue('founder.linkedin_url'));
+        $this->assertSame('https://github.com/iam-borisjacobs/c28studios', SiteSetting::getValue('social.github_url'));
+
+        $savedFounderLinks = SiteSetting::getValue('founder.links');
+        $this->assertCount(3, $savedFounderLinks);
+        $this->assertSame('Engineering YouTube', $savedFounderLinks[2]['label']);
+        $this->assertSame('youtube', $savedFounderLinks[2]['icon']);
+
+        $savedSocialLinks = SiteSetting::getValue('social.links');
+        $this->assertCount(3, $savedSocialLinks);
+        $this->assertSame('Follow on X', $savedSocialLinks[1]['label']);
+        $this->assertTrue($savedSocialLinks[1]['show_in_header']);
+        $this->assertFalse($savedSocialLinks[2]['show_in_header']);
     }
 }
 

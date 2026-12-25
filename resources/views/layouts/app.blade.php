@@ -29,6 +29,11 @@
     $githubUrl = (str_starts_with($rawGithubUrl, 'http://') || str_starts_with($rawGithubUrl, 'https://'))
         ? $rawGithubUrl
         : 'https://github.com/iam-borisjacobs/c28studios';
+    $socialLinks = \App\Http\Controllers\Public\HomeController::resolveSocialLinks($settings);
+    $headerSocialLinks = array_values(array_filter(
+        $socialLinks,
+        static fn (array $link): bool => ! empty($link['show_in_header'])
+    ));
     $defaultMetaDescription = $brandStatement . ' Partner with C28 for DevOps & Cloud Engineering, DevSecOps Integration, SaaS Software Development, and high-conversion Website Development.';
     $defaultOgImage = $logoTopUrl !== '' ? $logoTopUrl : asset('media/hero-cubes-dark-poster.jpg');
     $faviconUrl = $logoTopUrl !== '' ? $logoTopUrl : asset('favicon.png');
@@ -116,7 +121,7 @@
                     <span class="text-white font-semibold text-sm sm:text-base tracking-tight truncate">{{ $brandName }}</span>
                 </a>
 
-                <nav class="hidden lg:flex items-center gap-5 xl:gap-7 text-[11px] font-mono uppercase tracking-[0.14em] text-slate-400" aria-label="Primary Navigation">
+                <nav class="hidden lg:flex items-center gap-3.5 xl:gap-6 text-[11px] font-mono uppercase tracking-[0.14em] text-slate-400" aria-label="Primary Navigation">
                     <a href="{{ route('services.index') }}" class="{{ request()->routeIs('services.*') ? 'text-neon-400 font-semibold' : 'hover:text-white' }} transition-colors"><span class="text-slate-600 mr-1.5">/</span>Services</a>
                     <a href="{{ route('blueprint.index') }}" class="{{ request()->routeIs('blueprint.*') ? 'text-neon-400 font-semibold' : 'hover:text-white' }} transition-colors"><span class="text-slate-600 mr-1.5">/</span>Blueprint</a>
                     <a href="{{ route('projects.index') }}" class="{{ request()->routeIs('projects.*') ? 'text-neon-400 font-semibold' : 'hover:text-white' }} transition-colors"><span class="text-slate-600 mr-1.5">/</span>Projects</a>
@@ -126,6 +131,25 @@
                 </nav>
 
                 <div class="flex items-center gap-2 shrink-0">
+                    @if(count($headerSocialLinks) > 0)
+                        <div id="c28HeaderSocialLinks" class="hidden md:flex items-center gap-1.5 pr-1.5 mr-0.5 border-r border-white/15" aria-label="Studio Social Media">
+                            @foreach($headerSocialLinks as $link)
+                                @php
+                                    $isExternal = str_starts_with(strtolower($link['url']), 'http://') || str_starts_with(strtolower($link['url']), 'https://');
+                                @endphp
+                                <a
+                                    href="{{ $link['url'] }}"
+                                    @if($isExternal) target="_blank" rel="noopener noreferrer" @endif
+                                    aria-label="{{ $link['label'] }}"
+                                    title="{{ $link['label'] }}"
+                                    class="w-8 h-8 rounded-[2px] border border-white/15 bg-obsidian-900 hover:border-neon-accent/60 text-slate-300 hover:text-neon-accent inline-flex items-center justify-center transition-colors shrink-0"
+                                >
+                                    <x-social-icon :name="$link['icon']" class="w-4 h-4" />
+                                </a>
+                            @endforeach
+                        </div>
+                    @endif
+
                     <button
                         type="button"
                         id="c28ThemeToggle"
@@ -140,7 +164,7 @@
                     <button
                         type="button"
                         onclick="window.c28OpenModal && window.c28OpenModal(@js($primaryCtaLabel))"
-                        class="hidden sm:inline-flex items-center justify-center border border-white/15 bg-obsidian-900 hover:border-neon-accent/60 hover:text-neon-accent text-slate-200 font-mono text-xs px-4 py-2 rounded-[2px] transition-colors whitespace-nowrap shrink-0"
+                        class="hidden sm:inline-flex items-center justify-center border border-white/15 bg-obsidian-900 hover:border-neon-accent/60 hover:text-neon-accent text-slate-200 font-mono text-xs px-3 xl:px-4 py-2 rounded-[2px] transition-colors whitespace-nowrap shrink-0"
                     >
                         {{ $primaryCtaLabel }}
                     </button>
@@ -169,6 +193,28 @@
                 <div class="text-[10px] text-slate-500 uppercase tracking-widest mb-1">Training &amp; Academy</div>
                 <a href="{{ route('mentorship') }}" onclick="window.c28ToggleMobileNav && window.c28ToggleMobileNav()" class="block py-1.5 {{ request()->routeIs('mentorship') ? 'text-neon-400 font-semibold' : 'text-slate-400 hover:text-neon-accent' }}">/ Practical Web Dev Mentorship</a>
             </div>
+            @if(count($socialLinks) > 0)
+                <div class="pt-3 border-t border-white/10">
+                    <div class="text-[10px] text-slate-500 uppercase tracking-widest mb-2">Connect With C28</div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        @foreach($socialLinks as $link)
+                            @php
+                                $isExternal = str_starts_with(strtolower($link['url']), 'http://') || str_starts_with(strtolower($link['url']), 'https://');
+                            @endphp
+                            <a
+                                href="{{ $link['url'] }}"
+                                @if($isExternal) target="_blank" rel="noopener noreferrer" @endif
+                                aria-label="{{ $link['label'] }}"
+                                title="{{ $link['label'] }}"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] border border-white/15 bg-obsidian-900 text-slate-300 hover:border-neon-accent/60 hover:text-neon-accent transition-colors text-[11px] normal-case tracking-normal"
+                            >
+                                <x-social-icon :name="$link['icon']" class="w-3.5 h-3.5 shrink-0" />
+                                <span>{{ $link['label'] }}</span>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
             <div class="pt-2 border-t border-white/10 sm:hidden">
                 <button
                     type="button"
@@ -208,6 +254,25 @@
                         <div>&#9679; <a href="tel:{{ preg_replace('/\s+/', '', $contactPhone) }}" class="hover:underline">{{ $contactPhone }}</a></div>
                         <div>&#9679; <a href="{{ $contactWebsiteHref }}" target="_blank" rel="noopener" class="hover:underline">{{ $contactWebsite }}</a></div>
                     </div>
+                    @if(count($socialLinks) > 0)
+                        <div id="c28FooterSocialLinks" class="flex flex-wrap items-center gap-2 mt-5 pt-4 border-t border-emerald-500/10" aria-label="Studio Social Media">
+                            @foreach($socialLinks as $link)
+                                @php
+                                    $isExternal = str_starts_with(strtolower($link['url']), 'http://') || str_starts_with(strtolower($link['url']), 'https://');
+                                @endphp
+                                <a
+                                    href="{{ $link['url'] }}"
+                                    @if($isExternal) target="_blank" rel="noopener noreferrer" @endif
+                                    aria-label="{{ $link['label'] }}"
+                                    title="{{ $link['label'] }}"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-obsidian-900 border border-white/15 hover:border-neon-400 text-slate-300 hover:text-neon-400 text-xs font-mono transition"
+                                >
+                                    <x-social-icon :name="$link['icon']" class="w-3.5 h-3.5 shrink-0 text-neon-400" />
+                                    <span>{{ $link['label'] }}</span>
+                                </a>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
 
                 <div>

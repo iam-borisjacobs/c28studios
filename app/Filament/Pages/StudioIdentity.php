@@ -5,11 +5,13 @@ namespace App\Filament\Pages;
 use App\Http\Controllers\Public\HomeController;
 use App\Models\SiteSetting;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Tabs;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Forms\Form;
@@ -59,12 +61,11 @@ class StudioIdentity extends Page implements HasForms
             'founder_photo' => filled($settings['founder.photo'] ?? null) ? (string) $settings['founder.photo'] : null,
             'founder_bio' => (string) ($settings['founder.bio'] ?? ''),
             'founder_background' => (string) ($settings['founder.background'] ?? ''),
-            'founder_github_url' => (string) ($settings['founder.github_url'] ?? ''),
-            'founder_linkedin_url' => (string) ($settings['founder.linkedin_url'] ?? ''),
+            'founder_links' => HomeController::resolveFounderLinks($settings),
             'contact_email' => (string) ($settings['contact.email'] ?? ''),
             'contact_phone' => (string) ($settings['contact.phone'] ?? ''),
             'contact_website' => (string) ($settings['contact.website'] ?? ''),
-            'social_github_url' => (string) ($settings['social.github_url'] ?? ''),
+            'social_links' => HomeController::resolveSocialLinks($settings),
         ]);
     }
 
@@ -177,7 +178,7 @@ class StudioIdentity extends Page implements HasForms
                             ->icon('heroicon-o-user-circle')
                             ->schema([
                                 Section::make('About C28 Studios (Founder-Led Card on Homepage)')
-                                    ->description('Builds real human trust by introducing who leads C28 Studios. Upload your portrait and add your LinkedIn URL here.')
+                                    ->description('Builds real human trust by introducing who leads C28 Studios. Upload your portrait and write your studio background below.')
                                     ->columns(2)
                                     ->schema([
                                         TextInput::make('founder_name')
@@ -212,17 +213,58 @@ class StudioIdentity extends Page implements HasForms
                                             ->rows(3)
                                             ->required()
                                             ->columnSpanFull(),
+                                    ]),
 
-                                        TextInput::make('founder_github_url')
-                                            ->label('Founder GitHub Profile URL')
-                                            ->url()
-                                            ->maxLength(255),
+                                Section::make('Founder Profile Links (Unlimited Custom Links + Icons)')
+                                    ->description('Add as many links as you want, give each link any custom name, pick a matching icon, and drag rows to reorder.')
+                                    ->schema([
+                                        Repeater::make('founder_links')
+                                            ->label('Founder Links')
+                                            ->addActionLabel('Add Profile Link')
+                                            ->reorderable()
+                                            ->collapsible()
+                                            ->cloneable()
+                                            ->defaultItems(0)
+                                            ->itemLabel(function (array $state): string {
+                                                $label = trim((string) ($state['label'] ?? ''));
+                                                $iconKey = (string) ($state['icon'] ?? '');
+                                                $iconName = HomeController::socialIconOptions()[$iconKey] ?? $iconKey;
 
-                                        TextInput::make('founder_linkedin_url')
-                                            ->label('Founder LinkedIn Profile URL (Optional)')
-                                            ->helperText('Leave blank to hide the LinkedIn button until your URL is added.')
-                                            ->url()
-                                            ->maxLength(255),
+                                                if ($label === '') {
+                                                    return 'New Profile Link';
+                                                }
+
+                                                return $iconName !== '' ? "{$label} ({$iconName})" : $label;
+                                            })
+                                            ->columns(12)
+                                            ->schema([
+                                                TextInput::make('label')
+                                                    ->label('Custom Link Name')
+                                                    ->placeholder('e.g. GitHub Profile, LinkedIn, YouTube, My Portfolio')
+                                                    ->required()
+                                                    ->maxLength(60)
+                                                    ->live(onBlur: true)
+                                                    ->columnSpan(4),
+
+                                                Select::make('icon')
+                                                    ->label('Icon')
+                                                    ->options(HomeController::socialIconOptions())
+                                                    ->default('link')
+                                                    ->searchable()
+                                                    ->required()
+                                                    ->columnSpan(3),
+
+                                                TextInput::make('url')
+                                                    ->label('Destination URL')
+                                                    ->placeholder('https://... or mailto:you@domain.com')
+                                                    ->required()
+                                                    ->maxLength(255)
+                                                    ->rules(['regex:/^(https?:\/\/|mailto:|tel:)/i'])
+                                                    ->validationMessages([
+                                                        'regex' => 'URL must start with https://, http://, mailto:, or tel:',
+                                                    ])
+                                                    ->columnSpan(5),
+                                            ]),
                                     ]),
                             ]),
 
@@ -231,7 +273,7 @@ class StudioIdentity extends Page implements HasForms
                             ->schema([
                                 Section::make('Direct Studio Contact Channels')
                                     ->description('Displayed across the footer, /contact page, inquiry confirmations, and AI/SEO discovery manifests.')
-                                    ->columns(2)
+                                    ->columns(3)
                                     ->schema([
                                         TextInput::make('contact_email')
                                             ->label('Studio Email Address')
@@ -248,11 +290,60 @@ class StudioIdentity extends Page implements HasForms
                                             ->label('Official Website Domain')
                                             ->required()
                                             ->maxLength(190),
+                                    ]),
 
-                                        TextInput::make('social_github_url')
-                                            ->label('Studio GitHub Repository URL')
-                                            ->url()
-                                            ->maxLength(255),
+                                Section::make('Studio Social Media Links (Top Header, Mobile Menu, Footer & Contact)')
+                                    ->description('Add your studio social channels with custom labels and icons. Turn on "Top Header" to pin an icon directly in the top navigation bar.')
+                                    ->schema([
+                                        Repeater::make('social_links')
+                                            ->label('Social Media Links')
+                                            ->addActionLabel('Add Social Media Link')
+                                            ->reorderable()
+                                            ->collapsible()
+                                            ->cloneable()
+                                            ->defaultItems(0)
+                                            ->itemLabel(function (array $state): string {
+                                                $label = trim((string) ($state['label'] ?? ''));
+                                                $placement = ! empty($state['show_in_header']) ? 'Top Header + Footer' : 'Footer & Contact Only';
+
+                                                return $label !== '' ? "{$label} • {$placement}" : 'New Social Link';
+                                            })
+                                            ->columns(12)
+                                            ->schema([
+                                                TextInput::make('label')
+                                                    ->label('Platform / Custom Name')
+                                                    ->placeholder('e.g. GitHub, LinkedIn, X / Twitter, Instagram, YouTube')
+                                                    ->required()
+                                                    ->maxLength(60)
+                                                    ->live(onBlur: true)
+                                                    ->columnSpan(3),
+
+                                                Select::make('icon')
+                                                    ->label('Icon')
+                                                    ->options(HomeController::socialIconOptions())
+                                                    ->default('github')
+                                                    ->searchable()
+                                                    ->required()
+                                                    ->columnSpan(3),
+
+                                                TextInput::make('url')
+                                                    ->label('Profile / Channel URL')
+                                                    ->placeholder('https://... or mailto:...')
+                                                    ->required()
+                                                    ->maxLength(255)
+                                                    ->rules(['regex:/^(https?:\/\/|mailto:|tel:)/i'])
+                                                    ->validationMessages([
+                                                        'regex' => 'URL must start with https://, http://, mailto:, or tel:',
+                                                    ])
+                                                    ->columnSpan(4),
+
+                                                Toggle::make('show_in_header')
+                                                    ->label('Top Header')
+                                                    ->helperText('Show icon in navbar')
+                                                    ->default(true)
+                                                    ->inline(false)
+                                                    ->columnSpan(2),
+                                            ]),
                                     ]),
                             ]),
                     ]),
@@ -277,17 +368,82 @@ class StudioIdentity extends Page implements HasForms
             'founder.role' => ['founder_role', 'founder', 'Founder role title displayed in About C28 Studios'],
             'founder.bio' => ['founder_bio', 'founder', 'Primary About C28 Studios founder introduction paragraph'],
             'founder.background' => ['founder_background', 'founder', 'Secondary founder technical background paragraph'],
-            'founder.github_url' => ['founder_github_url', 'founder', 'Founder GitHub profile URL'],
-            'founder.linkedin_url' => ['founder_linkedin_url', 'founder', 'Founder LinkedIn profile URL'],
             'contact.email' => ['contact_email', 'contact', 'Primary studio inquiry email address'],
             'contact.phone' => ['contact_phone', 'contact', 'Primary studio contact phone number'],
             'contact.website' => ['contact_website', 'contact', 'Official studio website domain'],
-            'social.github_url' => ['social_github_url', 'social', 'Official C28 GitHub repository URL'],
         ];
 
         foreach ($textMap as $key => [$field, $group, $desc]) {
             SiteSetting::setValue($key, (string) ($state[$field] ?? ''), $group, SiteSetting::TYPE_TEXT, $desc);
         }
+
+        $allowedIcons = array_keys(HomeController::socialIconOptions());
+
+        $founderLinks = [];
+        foreach (array_values((array) ($state['founder_links'] ?? [])) as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            $label = trim((string) ($row['label'] ?? ''));
+            $url = HomeController::sanitizeLinkUrl(isset($row['url']) ? (string) $row['url'] : null);
+            $icon = strtolower(trim((string) ($row['icon'] ?? 'link')));
+            if (! in_array($icon, $allowedIcons, true)) {
+                $icon = 'link';
+            }
+            if ($label !== '' && $url !== null) {
+                $founderLinks[] = [
+                    'label' => $label,
+                    'icon' => $icon,
+                    'url' => $url,
+                ];
+            }
+        }
+
+        $socialLinks = [];
+        foreach (array_values((array) ($state['social_links'] ?? [])) as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            $label = trim((string) ($row['label'] ?? ''));
+            $url = HomeController::sanitizeLinkUrl(isset($row['url']) ? (string) $row['url'] : null);
+            $icon = strtolower(trim((string) ($row['icon'] ?? 'link')));
+            if (! in_array($icon, $allowedIcons, true)) {
+                $icon = 'link';
+            }
+            if ($label !== '' && $url !== null) {
+                $socialLinks[] = [
+                    'label' => $label,
+                    'icon' => $icon,
+                    'url' => $url,
+                    'show_in_header' => (bool) ($row['show_in_header'] ?? true),
+                ];
+            }
+        }
+
+        SiteSetting::setValue(
+            'founder.links',
+            $founderLinks,
+            'founder',
+            SiteSetting::TYPE_JSON,
+            'Unlimited custom-named founder profile links with icons'
+        );
+
+        SiteSetting::setValue(
+            'social.links',
+            $socialLinks,
+            'social',
+            SiteSetting::TYPE_JSON,
+            'Studio social media links with icons displayed in the header, footer, and contact page'
+        );
+
+        // Keep legacy single-URL keys synced for SEO manifests & backwards compatibility
+        $firstFounderGithub = collect($founderLinks)->firstWhere('icon', 'github')['url'] ?? '';
+        $firstFounderLinkedin = collect($founderLinks)->firstWhere('icon', 'linkedin')['url'] ?? '';
+        $firstSocialGithub = collect($socialLinks)->firstWhere('icon', 'github')['url'] ?? '';
+
+        SiteSetting::setValue('founder.github_url', (string) $firstFounderGithub, 'founder', SiteSetting::TYPE_TEXT, 'Founder GitHub profile URL');
+        SiteSetting::setValue('founder.linkedin_url', (string) $firstFounderLinkedin, 'founder', SiteSetting::TYPE_TEXT, 'Founder LinkedIn profile URL');
+        SiteSetting::setValue('social.github_url', (string) $firstSocialGithub, 'social', SiteSetting::TYPE_TEXT, 'Official C28 GitHub repository URL');
 
         $imageMap = [
             'brand.logo_top' => ['brand_logo_top', 'brand', 'Top header logo image'],
